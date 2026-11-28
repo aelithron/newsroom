@@ -35,6 +35,7 @@ async function Papers() {
   if (userInfo.papers.length < 1) {
     return (
       <div className="flex flex-col gap-1 mt-2">
+        {userInfo.invites.filter((invite) => invite.status === "pending").length >= 1 && <InviteUI inviteCount={userInfo.invites.filter((invite) => invite.status === "pending").length} />}
         <p>You aren&apos;t a staff member on any papers!</p>
         <p>Please ask your manager/admin to invite <b>{session.user.email}</b> to a paper.</p>
         <p>Alternatively, you can <Link href={"/paper/create"} className="underline hover:text-sky-500">create one here</Link>.</p>

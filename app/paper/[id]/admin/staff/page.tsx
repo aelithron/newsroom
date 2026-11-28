@@ -1,12 +1,13 @@
 import { BackButton, Loader, NoPermission, PaperNotFound } from "@/app/ui.module";
 import { auth } from "@/utils/auth";
 import { db } from "@/utils/db";
-import { faUsers } from "@fortawesome/free-solid-svg-icons";
+import { faEnvelope, faUsers } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Metadata } from "next";
 import { headers } from "next/headers";
 import { Suspense } from "react";
 import StaffList from "./staff.module";
+import Link from "next/link";
 
 export const metadata: Metadata = { title: "Staff | Paper Admin" };
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
@@ -29,6 +30,7 @@ async function StaffListPage({ params }: { params: Promise<{ id: string }> }) {
         <h1 className="font-semibold text-2xl"><FontAwesomeIcon icon={faUsers} /> Staff</h1>
         <h2 className="text-xl pl-1 hidden md:block">-</h2>
         <h2 className="text-xl italic">{paper.name}</h2>
+        <Link href={`/paper/${(await params).id}/admin/staff/invite`} className="hover:text-sky-500 px-2 py-1 bg-violet-300 dark:bg-violet-800 rounded-xl md:ml-2"><FontAwesomeIcon icon={faEnvelope} /> Invites</Link>
       </div>
       <StaffList paperID={paper.id} origStaff={paper.staff} memberships={paper.memberships} />
     </div>
