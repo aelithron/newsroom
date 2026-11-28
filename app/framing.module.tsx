@@ -2,7 +2,7 @@ import Image from "next/image";
 import notByAI from "@/public/not-by-ai.svg";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGithub } from "@fortawesome/free-brands-svg-icons";
-import { faNewspaper, faSignIn, faUserPlus } from "@fortawesome/free-solid-svg-icons";
+import { faNewspaper, faSignIn, faToolbox, faUserPlus } from "@fortawesome/free-solid-svg-icons";
 import Link from "next/link";
 import { Suspense } from "react";
 import { auth } from "@/utils/auth";
@@ -31,8 +31,9 @@ async function AuthedButtons() {
   if (!session) return (<AuthButtons />);
   const gravatarURL = `https://gravatar.com/avatar/${crypto.createHash("sha256").update(session.user.email.toLowerCase().trim()).digest("hex")}`;
   return (
-    <div className="flex gap-2 items-center justify-center md:justify-start">
+    <div className="flex gap-4 items-center justify-center md:justify-start">
       <Link href={"/paper"} className="hover:text-sky-500"><FontAwesomeIcon icon={faNewspaper} /> Papers</Link>
+      {session.user.role === "admin" && <Link href={"/admin"} className="hover:text-sky-500 bg-rose-300 dark:bg-rose-800 px-2 py-1 rounded-lg"><FontAwesomeIcon icon={faToolbox} /> Admin</Link>}
       <UserProfile imageURL={session.user.image || gravatarURL} name={session.user.name} />
     </div>
   )
