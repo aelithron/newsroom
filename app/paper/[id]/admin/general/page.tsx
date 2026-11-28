@@ -7,11 +7,12 @@ import { Metadata } from "next";
 import { headers } from "next/headers";
 import { Suspense } from "react";
 import GeneralAdmin from "./general.module";
+import { PaperHeader } from "@/app/framing.module";
 
 export const metadata: Metadata = { title: "General | Paper Admin" };
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <main className="flex flex-col min-h-screen p-8 md:px-20">
+    <main>
       <Suspense fallback={<Loader>Administration</Loader>}><GeneralAdminPage params={params} /></Suspense>
     </main>
   );
@@ -24,13 +25,16 @@ async function GeneralAdminPage({ params }: { params: Promise<{ id: string }> })
   if (paper.staff.find((a) => a.userID === session.user.id)!.role !== "manager") return (<NoPermission backLink={`/paper/${(await params).id}`} />)
   return (
     <div className="flex flex-col gap-2">
-      <BackButton link={`/paper/${(await params).id}/admin`} className="mb-2" />
-      <div className="flex flex-col md:flex-row gap-1 align-middle items-center">
-        <h1 className="font-semibold text-2xl"><FontAwesomeIcon icon={faGear} /> General Admin</h1>
-        <h2 className="text-xl pl-1 hidden md:block">-</h2>
-        <h2 className="text-xl italic">{paper.name}</h2>
+      <PaperHeader paperID={paper.id} />
+      <div className="flex flex-col min-h-screen p-8 md:px-20">
+        <BackButton link={`/paper/${(await params).id}/admin`} className="mb-2" />
+        <div className="flex flex-col md:flex-row gap-1 align-middle items-center">
+          <h1 className="font-semibold text-2xl"><FontAwesomeIcon icon={faGear} /> General Admin</h1>
+          <h2 className="text-xl pl-1 hidden md:block">-</h2>
+          <h2 className="text-xl italic">{paper.name}</h2>
+        </div>
+        <GeneralAdmin paperID={paper.id} curName={paper.name} />
       </div>
-      <GeneralAdmin paperID={paper.id} curName={paper.name} />
     </div>
   )
 }
