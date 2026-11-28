@@ -2,6 +2,7 @@
 import { authClient } from "@/utils/auth-client";
 import { faSignOut } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export function UserProfile({ imageURL, name }: { imageURL: string, name: string }) {
@@ -27,4 +28,13 @@ export function UserProfile({ imageURL, name }: { imageURL: string, name: string
       </div>}
     </div>
   )
+}
+
+export function StopImpersonating() {
+  const router = useRouter();
+  async function endImpersonation() {
+    await authClient.admin.stopImpersonating();
+    router.push("/");
+  }
+  return (<button onClick={endImpersonation} className="hover:text-sky-500 bg-rose-400 dark:bg-slate-950 py-1 px-2 rounded-lg text-sm"><FontAwesomeIcon icon={faSignOut} /> Stop Impersonating</button>);
 }

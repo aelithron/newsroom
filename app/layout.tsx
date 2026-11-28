@@ -3,7 +3,8 @@ import { IBM_Plex_Serif } from "next/font/google";
 import { config } from "@fortawesome/fontawesome-svg-core";
 import "./globals.css";
 import "@fortawesome/fontawesome-svg-core/styles.css";
-import { Footer } from "./framing.module";
+import { AdminImpersonation, Footer } from "./framing.module";
+import { Suspense } from "react";
 config.autoAddCss = false;
 
 export const metadata: Metadata = { title: { template: "%s | Newsroom", default: "Newsroom" }, description: "A simple tool to compile things for a newsroom!" };
@@ -13,6 +14,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${ibmPlexSerif.className} h-full antialiased has-data-loader:overflow-hidden`}>
       <body className="min-h-full flex flex-col">
+        <Suspense><AdminImpersonation /></Suspense>
         {children}
         <Footer />
       </body>
