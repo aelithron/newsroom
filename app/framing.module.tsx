@@ -24,7 +24,7 @@ export async function GeneralHeader() {
         <AuthedButtons />
       </Suspense>
     </header>
-  );
+  )
 }
 async function AuthedButtons() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -45,23 +45,6 @@ function AuthButtons() {
       <Link href={"/auth?hint=signup"} className="py-1 px-2 rounded-lg bg-violet-300 dark:bg-violet-600 hover:text-sky-500"><FontAwesomeIcon icon={faUserPlus} /> Sign Up</Link>
     </div>
   )
-}
-
-export async function PaperHeader({ paperID }: { paperID: number }) {
-  return (
-    <header className="flex flex-col md:flex-row justify-center md:justify-between min-w-max gap-2 p-4 md:px-8 bg-violet-300 dark:bg-violet-950 sticky top-0 z-5">
-      <Link href="/" className="flex align-middle items-center gap-1 justify-center md:justify-start">
-        <div className="flex gap-1 align-middle items-center hover:text-sky-500">
-          <FontAwesomeIcon icon={faNewspaper} size="lg" />
-          <h1 className="font-semibold text-xl">Newsroom</h1>
-        </div>
-        <p className="bg-amber-300 dark:bg-amber-600 p-1 rounded-lg ml-1 font-semibold">Beta</p>
-      </Link>
-      <Suspense fallback={<AuthButtons />}>
-        <AuthedButtons />
-      </Suspense>
-    </header>
-  );
 }
 
 export async function Footer() {

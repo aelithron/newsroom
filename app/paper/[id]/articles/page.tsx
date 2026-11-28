@@ -1,4 +1,3 @@
-import { PaperHeader } from "@/app/framing.module";
 import { BackButton, Loader, PaperNotFound } from "@/app/ui.module";
 import { auth } from "@/utils/auth";
 import { db } from "@/utils/db";
@@ -11,7 +10,7 @@ import { Suspense } from "react";
 export const metadata: Metadata = { title: "Articles" };
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <main>
+    <main className="flex flex-col min-h-screen p-8 md:px-20">
       <Suspense fallback={<Loader>Articles</Loader>}><ArticleHome params={params} /></Suspense>
     </main>
   );
@@ -23,14 +22,11 @@ async function ArticleHome({ params }: { params: Promise<{ id: string }> }) {
   if (!paper || !paper.staff.find((a) => a.userID === session.user.id)) return (<PaperNotFound />);
   return (
     <div className="flex flex-col gap-2">
-      <PaperHeader paperID={paper.id} />
-      <div className="flex flex-col min-h-screen p-8 md:px-20">
-        <BackButton link={`/paper/${(await params).id}`} className="mb-2" />
-        <div className="flex flex-col md:flex-row gap-1 align-middle items-center">
-          <h1 className="font-semibold text-2xl"><FontAwesomeIcon icon={faFileLines} /> Articles</h1>
-          <h2 className="text-xl pl-1 hidden md:block">-</h2>
-          <h2 className="text-xl italic">{paper.name}</h2>
-        </div>
+      <BackButton link={`/paper/${(await params).id}`} className="mb-2" />
+      <div className="flex flex-col md:flex-row gap-1 align-middle items-center">
+        <h1 className="font-semibold text-2xl"><FontAwesomeIcon icon={faFileLines} /> Articles</h1>
+        <h2 className="text-xl pl-1 hidden md:block">-</h2>
+        <h2 className="text-xl italic">{paper.name}</h2>
       </div>
     </div>
   )

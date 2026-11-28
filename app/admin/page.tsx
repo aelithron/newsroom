@@ -1,6 +1,7 @@
-import { BackButton, Loader, NoPermission } from "@/app/ui.module";
+import { BackButton, Loader, MenuCard, NoPermission, PaperNotFound } from "@/app/ui.module";
 import { auth } from "@/utils/auth";
-import { faToolbox } from "@fortawesome/free-solid-svg-icons";
+import { db } from "@/utils/db";
+import { faBriefcase, faFileLines, faMicrophone, faNewspaper, faToolbox } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Metadata } from "next";
 import { headers } from "next/headers";
