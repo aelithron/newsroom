@@ -1,4 +1,7 @@
 "use client";
+import { RoleParser } from "@/app/ui.module";
+import { faEnvelope, faUserMinus } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { SubmitEvent, useState } from "react";
 
 export default function InviteMgr({ paperID, inviter, origInvites }: { paperID: number, inviter: string, origInvites: { paperID: number, id: number, email: string, role: "reader" | "writer" | "manager", status: "pending" | "declined" | "accepted", inviter: string | null }[] }) {
@@ -17,7 +20,7 @@ export default function InviteMgr({ paperID, inviter, origInvites }: { paperID: 
     }
     let body;
     try {
-      const res = await fetch("/api/paper/staff/invite", { method: "POST", body: JSON.stringify({ paperID, email: email.trim().toLowerCase(), role }) });
+      const res = await fetch("/api/paper/staff/invites", { method: "POST", body: JSON.stringify({ paperID, email: email.trim().toLowerCase(), role }) });
       body = await res.json();
     } catch (e) {
       console.error(`Error inviting user!\n${e}`);
@@ -31,11 +34,39 @@ export default function InviteMgr({ paperID, inviter, origInvites }: { paperID: 
     const base = [...invites];
     base.push({ id: parseInt(body.id), paperID, email: email.trim().toLowerCase(), role, status: "pending", inviter });
     setInvites(base);
+    setEmail("");
+    setRole("unselected");
+  }
+  async function cancelInvite(id: number) {
+    
   }
   return (
-    <div className="flex flex-col gap-2">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
       <form onSubmit={handleSubmit} className="flex flex-col gap-2">
+        <h1 className="text-xl font-semibold mb-2">Send Invite</h1>
+        <label className="font-semibold flex justify-between w-81"><p>Email</p> <p className="text-red-400">*</p></label>
+        <input className="bg-slate-300 dark:bg-slate-800 w-81 p-1 rounded-lg" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <label className="font-semibold flex justify-between w-81"><p>Role</p> <p className="text-red-400">*</p></label>
+        <select className="bg-slate-300 dark:bg-slate-800 w-81 p-1 rounded-lg" value={role} onChange={(e) => setRole(e.target.value as "manager" | "reader" | "writer")}>
+          <option value="unselected" disabled={true}>-- Select a Role --</option>
+          <option value="reader">Reader</option>
+          <option value="writer">Writer</option>
+          <option value="manager">Manager</option>
+        </select>
+        <button type="submit" className="bg-violet-300 dark:bg-violet-800 px-2 py-1 rounded-lg hover:text-sky-500 w-fit mt-2"><FontAwesomeIcon icon={faEnvelope} /> Send</button>
       </form>
+      <div className="lg:col-span-2">
+        <h1 className="text-xl font-semibold">Pending Invites</h1>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-2">
+          {invites.filter((i) => i.status === "pending").map((invite) => <div key={invite.id} className="p-2 rounded-lg bg-slate-300 dark:bg-slate-800 flex justify-between">
+            <div className="flex flex-col gap-1">
+              <h2 className="font-semibold">{invite.email}</h2>
+              <RoleParser role={invite.role} />
+            </div>
+            <button onClick={() => cancelInvite(invite.id)} className="bg-red-300 dark:bg-red-600 rounded-xl px-2 py-1 hover:text-sky-500"><FontAwesomeIcon icon={faUserMinus} /></button>
+          </div>)}
+        </div>
+      </div>
     </div>
   )
 }
