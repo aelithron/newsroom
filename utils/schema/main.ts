@@ -39,7 +39,15 @@ export const interviewTable = pgTable("interviews", {
   createdAt: timestamp("created_at", { mode: "date", withTimezone: true }).notNull().defaultNow()
 });
 
-export const relations = defineRelationsPart({ staffTable, paperTable, interviewTable, interviewQuestionTable, inviteTable, user }, (r) => ({
+export const articleTable = pgTable("articles", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  paperID: integer("paper_id").notNull().references(() => paperTable.id, { onDelete: "cascade" }),
+  title: text().notNull(),
+  createdAt: timestamp("created_at", { mode: "date", withTimezone: true }).notNull().defaultNow(),
+  assigned: text().references(() => user.id, { onDelete: "set null" })
+});
+
+export const relations = defineRelationsPart({ staffTable, paperTable, articleTable, interviewTable, interviewQuestionTable, inviteTable, user }, (r) => ({
   paperTable: {
     memberships: r.many.user({
       from: r.paperTable.id.through(r.staffTable.paperID),
@@ -60,6 +68,10 @@ export const relations = defineRelationsPart({ staffTable, paperTable, interview
     questions: r.many.interviewQuestionTable({
       from: r.paperTable.id,
       to: r.interviewQuestionTable.paperID
+    }),
+    articles: r.many.articleTable({
+      from: r.paperTable.id,
+      to: r.articleTable.paperID   
     })
   },
   staffTable: {
@@ -98,6 +110,12 @@ export const relations = defineRelationsPart({ staffTable, paperTable, interview
     invitingUsers: r.many.user({
       from: r.user.email.through(r.inviteTable.email),
       to: r.user.id.through(r.inviteTable.inviter) 
+    })
+  },
+  articleTable: {
+    paper: r.one.paperTable({
+      from: r.articleTable.paperID,
+      to: r.paperTable.id
     })
   },
   interviewTable: {
