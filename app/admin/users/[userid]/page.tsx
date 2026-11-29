@@ -1,11 +1,12 @@
 import { BackButton, ItemNotFound, Loader, NoPermission } from "@/app/ui.module";
 import { auth } from "@/utils/auth";
 import { db } from "@/utils/db";
-import { faUser } from "@fortawesome/free-solid-svg-icons";
+import { faCheck, faUser, faX } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Metadata } from "next";
 import { headers } from "next/headers";
 import { Suspense } from "react";
+import crypto from "crypto";
 import UserActions from "./user.module";
 
 export const metadata: Metadata = { title: "User | Global Admin" };
@@ -23,16 +24,27 @@ async function UserInfo({ params }: { params: Promise<{ userid: string }> }) {
   if (!session || session.user.role !== "admin") return (<NoPermission backLink="/" />);
   const user = await db.query.user.findFirst({ where: { id: (await params).userid.trim() }, with: { papers: true, invites: true, invitedPapers: true, invitingUsers: true } });
   if (!user) return (<ItemNotFound item="User" backLink="/admin/users" />);
+  const gravatarURL = `https://gravatar.com/avatar/${crypto.createHash("sha256").update(user.email.toLowerCase().trim()).digest("hex")}`;
   return (
     <div className="flex flex-col gap-2">
       <BackButton link="/admin/users" className="mb-2" />
       <div className="flex flex-col md:flex-row gap-1 align-middle items-center">
-        <h1 className="font-semibold text-2xl"><FontAwesomeIcon icon={faUser} /> {user.name}&apos;s Info</h1>
+        <h1 className="font-semibold text-2xl"><FontAwesomeIcon icon={faUser} /> User&apos;s Info</h1>
         <h2 className="text-xl px-0.5 hidden md:block">-</h2>
         <h2 className="text-xl">Global Admin</h2>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-1">
-        <UserActions user={user} />
+        <div className="flex flex-col">
+          <div className="flex gap-2 p-2 bg-slate-300 dark:bg-slate-800 rounded-t-lg">
+            {/* eslint-disable-next-line @next/next/no-img-element*/}
+            <img src={user.image || gravatarURL} alt="Profile Picture" width={80} height={80} className="rounded-lg" />
+            <div className="flex flex-col">
+              <h2 className="text-xl font-semibold">{user.name}</h2>
+              <p>{user.email} <FontAwesomeIcon icon={user.emailVerified ? faCheck : faX} className={user.emailVerified ? "text-green-500" : "text-red-500"} /></p>
+            </div>
+          </div>
+          <UserActions user={user} />
+        </div>
       </div>
     </div>
   );

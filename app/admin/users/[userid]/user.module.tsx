@@ -5,7 +5,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-type UserInfo = { id: string, role: string | null, banned: boolean | null }
+type UserInfo = { id: string, email: string, image: string | null, role: string | null, banned: boolean | null }
 export default function UserActions({ user }: { user: UserInfo }) {
   const router = useRouter();
   const [dialog, setDialog] = useState<"ban" | null>(null);
@@ -20,7 +20,7 @@ export default function UserActions({ user }: { user: UserInfo }) {
   }
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex gap-2 justify-center p-2 bg-slate-300 dark:bg-slate-800 rounded-lg">
+      <div className="flex gap-2 justify-center p-2 bg-slate-300 dark:bg-slate-800 rounded-b-lg">
         <button onClick={() => setDialog("ban")} className="py-1 px-2 col-span-3 rounded-lg bg-red-300 dark:bg-red-600 hover:text-sky-500"><FontAwesomeIcon icon={faHammer} /> {user.banned ? "Unban" : "Ban"}</button>
         <button onClick={() => startImpersonating()} className="p-1 px-2 col-span-5 rounded-lg bg-amber-300 dark:bg-amber-600 hover:text-sky-500"><FontAwesomeIcon icon={faMagnifyingGlass} /> Impersonate</button>
       </div>
