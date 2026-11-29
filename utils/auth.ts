@@ -16,7 +16,11 @@ export const auth = betterAuth({
     google: {
       enabled: true,
       clientId: process.env.GOOGLE_CLIENT_ID || "",
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+      scope: ["https://www.googleapis.com/auth/drive.file"],
+      accessType: "offline", 
+      prompt: "select_account consent"
     }
-  }
+  },
+  account: { accountLinking: { enabled: true, trustedProviders: ["google"] } }
 });

@@ -65,7 +65,7 @@ function SignUpForm({ email, setEmail, password, setPassword }: AuthTypes) {
       <input type="email" value={emailConf} onChange={(e) => setEmailConf(e.target.value)} className="bg-slate-300 dark:bg-slate-800 w-64 p-1 rounded-lg mx-auto" />
       <label className="font-semibold flex justify-between w-64 mx-auto"><p>Password</p> <p className="text-red-400">*</p></label>
       <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="bg-slate-300 dark:bg-slate-800 w-64 p-1 rounded-lg mx-auto" />
-      <button type="submit" className="bg-violet-500 rounded-xl p-2 w-fit mx-auto mt-3 hover:text-sky-500"><FontAwesomeIcon icon={faUserPlus} /> Sign Up</button>
+      <button type="submit" className="bg-violet-400/60 dark:bg-violet-500 rounded-xl p-2 w-fit mx-auto mt-3 hover:text-sky-500"><FontAwesomeIcon icon={faUserPlus} /> Sign Up</button>
     </form>
   )
 }

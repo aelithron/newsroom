@@ -36,5 +36,5 @@ export function StopImpersonating() {
     await authClient.admin.stopImpersonating();
     router.push("/");
   }
-  return (<button onClick={endImpersonation} className="hover:text-sky-500 bg-rose-400 dark:bg-slate-950 py-1 px-2 rounded-lg text-sm"><FontAwesomeIcon icon={faSignOut} /> Stop Impersonating</button>);
+  return (<button onClick={endImpersonation} className="hover:text-sky-500 bg-rose-500/50 dark:bg-slate-950/50 py-1 px-2 rounded-lg text-sm"><FontAwesomeIcon icon={faSignOut} /> Stop Impersonating</button>);
 }

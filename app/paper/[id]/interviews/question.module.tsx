@@ -39,8 +39,8 @@ export default function CreateQuestions({ paperID, initQuestions, disableEdits }
         <h2 className="text-xl font-semibold">New Question:</h2>
         <form onSubmit={handleSubmit} className="flex gap-4 mb-2">
           <div className="flex flex-col gap-1">
-            <label className="font-semibold flex justify-between w-81"><p>Question</p> <p className="text-red-400">*</p></label>
-            <input className="bg-slate-300 dark:bg-slate-800 w-81 p-1 rounded-lg" value={question} onChange={(e) => setQuestion(e.target.value)} />
+            <label className="font-semibold flex justify-between w-70 md:w-81"><p>Question</p> <p className="text-red-400">*</p></label>
+            <input className="bg-slate-300 dark:bg-slate-800 w-70 md:w-81 p-1 rounded-lg" value={question} onChange={(e) => setQuestion(e.target.value)} />
           </div>
           <button type="submit" className="bg-violet-300 dark:bg-violet-800 p-2 rounded-lg hover:text-sky-500 h-fit my-auto"><FontAwesomeIcon icon={faPlus} /></button>
         </form>

@@ -18,7 +18,7 @@ export async function PUT(req: NextRequest) {
   const invite = await db.query.inviteTable.findFirst({ where: { id: parseInt(body.inviteID) }, with: { paper: true } });
   if (!invite || invite.email.trim().toLowerCase() !== session.user.email.trim().toLowerCase()) return NextResponse.json({ error: "not_found", message: "The invite wasn't found, or didn't match your email address." });
   if (body.accepted) {
-    await db.insert(staffTable).values({ paperID: invite.id, userID: session.user.id, role: invite.role });
+    await db.insert(staffTable).values({ paperID: invite.paperID, userID: session.user.id, role: invite.role });
     await db.update(inviteTable).set({ status: "accepted" }).where(eq(inviteTable.id, parseInt(body.inviteID)));
   } else await db.update(inviteTable).set({ status: "declined" }).where(eq(inviteTable.id, parseInt(body.inviteID)));
   return NextResponse.json({ success: true });
