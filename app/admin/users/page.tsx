@@ -7,11 +7,11 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
 
-export const metadata: Metadata = { title: "Global Admin" };
+export const metadata: Metadata = { title: "Users | Global Admin" };
 export default function Page({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   return (
     <main className="flex flex-col min-h-screen p-8 md:px-20">
-      <Suspense fallback={<Loader>Global Admin</Loader>}>
+      <Suspense fallback={<Loader>User Admin</Loader>}>
         <Users searchParams={searchParams} />
       </Suspense>
     </main>
@@ -27,7 +27,7 @@ async function Users({ searchParams }: { searchParams: Promise<{ page?: string }
       <BackButton link="/admin" className="mb-2" />
       <div className="flex flex-col md:flex-row gap-1 align-middle items-center">
         <h1 className="font-semibold text-2xl"><FontAwesomeIcon icon={faUsers} /> Users</h1>
-        <h2 className="text-xl pl-1 hidden md:block">-</h2>
+        <h2 className="text-xl px-0.5 hidden md:block">-</h2>
         <h2 className="text-xl">Global Admin</h2>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-1">
@@ -43,8 +43,8 @@ async function Users({ searchParams }: { searchParams: Promise<{ page?: string }
 }
 async function UserCard({ user }: { user: { id: string, name: string } }) {
   return (
-    <div key={user.id} className="flex flex-col p-2 rounded-lg bg-slate-300 dark:bg-slate-800">
-      <h2 className="text-lg font-semibold">{user.name}</h2>
-    </div>
+    <Link key={user.id} href={`/admin/users/${user.id}`} className="flex flex-col p-2 rounded-lg bg-slate-300 dark:bg-slate-800">
+      <h2 className="text-lg font-semibold hover:text-sky-500 underline">{user.name}</h2>
+    </Link>
   )
 }
