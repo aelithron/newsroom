@@ -65,7 +65,7 @@ export async function AdminImpersonation() {
   return (
     <div className="flex flex-col md:flex-row justify-center md:justify-between items-center min-w-max gap-2 px-4 py-1 md:px-8 bg-rose-300 dark:bg-rose-950 sticky top-0 z-10">
       <h1>Admin - Impersonating {session.user.name} ({session.user.email})</h1>
-      <StopImpersonating />
+      <StopImpersonating userID={session.user.id} />
     </div>
   )
 }

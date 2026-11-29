@@ -30,11 +30,12 @@ export function UserProfile({ imageURL, name }: { imageURL: string, name: string
   )
 }
 
-export function StopImpersonating() {
+export function StopImpersonating({ userID }: { userID: string }) {
   const router = useRouter();
   async function endImpersonation() {
     await authClient.admin.stopImpersonating();
-    router.push("/");
+    router.push(`/admin/users/${userID}`);
+    window.location.reload();
   }
   return (<button onClick={endImpersonation} className="hover:text-sky-500 bg-rose-500/50 dark:bg-slate-950/50 py-1 px-2 rounded-lg text-sm"><FontAwesomeIcon icon={faSignOut} /> Stop Impersonating</button>);
 }
