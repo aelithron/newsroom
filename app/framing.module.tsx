@@ -60,12 +60,21 @@ export async function Footer() {
 
 export async function AdminImpersonation() {
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return null;
-  if (!session.session.impersonatedBy) return null;
+  if (!session || !session.session.impersonatedBy) return null;
   return (
     <div className="flex flex-col md:flex-row justify-center md:justify-between items-center min-w-max gap-2 px-4 py-1 md:px-8 bg-rose-300 dark:bg-rose-950 sticky top-0 z-10">
       <h1>Admin - Impersonating {session.user.name} ({session.user.email})</h1>
       <StopImpersonating userID={session.user.id} />
+    </div>
+  )
+}
+
+export async function ReadOnlyUser() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session || !session.user.readOnly) return null;
+  return (
+    <div className="flex justify-center items-center min-w-max gap-2 px-4 py-1 md:px-8 bg-orange-400 dark:bg-orange-900 sticky top-0 z-10">
+      <h1>Your account was made <b>read-only</b> by a global admin.</h1>
     </div>
   )
 }

@@ -19,8 +19,9 @@ export async function POST(req: NextRequest) {
   const paper = await db.query.paperTable.findFirst({ where: { id: parseInt(body.paperID) }, with: { staff: true, memberships: true, invites: true } });
   if (!paper || !paper.staff.find((e) => e.userID === session.user.id)) return NextResponse.json({ error: "not_found", message: "Either that paper ID doesn't exist, or you don't have permission to access it." }, { status: 404 });
   if (paper.staff.find((e) => e.userID === session.user.id)!.role !== "manager") return NextResponse.json({ error: "no_permission", message: "You don't have permission on this paper to do this." }, { status: 403 });
-  if (paper.memberships.find((e) => e.email.trim().toLowerCase() === (body.email as string).trim().toLowerCase())) return NextResponse.json({ error: "already_staff", message: "You cannot invite someone who is already staff on this paper!" });
-  if ((paper.invites.find((e) => e.email.trim().toLowerCase() === (body.email as string).trim().toLowerCase()) || { status: "nonexistent" }).status === "pending") return NextResponse.json({ error: "already_invited", message: "This user already has a pending invite to this paper!" });
+  if (session.user.readOnly) return NextResponse.json({ error: "read_only", message: "Your account was made read-only by a global admin, and thus cannot do this." }, { status: 403 });
+  if (paper.memberships.find((e) => e.email.trim().toLowerCase() === (body.email as string).trim().toLowerCase())) return NextResponse.json({ error: "already_staff", message: "You cannot invite someone who is already staff on this paper!" }, { status: 400 });
+  if ((paper.invites.find((e) => e.email.trim().toLowerCase() === (body.email as string).trim().toLowerCase()) || { status: "nonexistent" }).status === "pending") return NextResponse.json({ error: "already_invited", message: "This user already has a pending invite to this paper!" }, { status: 400 });
   const result = await db.insert(inviteTable).values({ email: (body.email as string).trim().toLowerCase(), paperID: parseInt(body.paperID), inviter: session.user.id, role: (body.role as string).trim().toLowerCase() as "reader" | "writer" | "manager", status: "pending" }).returning({ id: inviteTable.id });
   return NextResponse.json({ id: result[0].id });
 }
@@ -38,6 +39,7 @@ export async function DELETE(req: NextRequest) {
   const paper = await db.query.paperTable.findFirst({ where: { id: parseInt(body.paperID) }, with: { staff: true, invites: true } });
   if (!paper || !paper.staff.find((e) => e.userID === session.user.id)) return NextResponse.json({ error: "not_found", message: "Either that paper ID doesn't exist, or you don't have permission to access it." }, { status: 404 });
   if (paper.staff.find((e) => e.userID === session.user.id)!.role !== "manager") return NextResponse.json({ error: "no_permission", message: "You don't have permission on this paper to do this." }, { status: 403 });
+  if (session.user.readOnly) return NextResponse.json({ error: "read_only", message: "Your account was made read-only by a global admin, and thus cannot do this." }, { status: 403 });
   if (!paper.invites.find((i) => i.id === parseInt(body.inviteID))) return NextResponse.json({ error: "not_found_invite", message: "That invite ID doesn't exist." }, { status: 404 });
   if (paper.invites.find((i) => i.id === parseInt(body.inviteID))!.status !== "pending") return NextResponse.json({ error: "already_actioned", message: "This invite has already been either accepted or declined, and thus cannot be revoked." });
   await db.delete(inviteTable).where(and(eq(inviteTable.id, parseInt(body.inviteID)), eq(inviteTable.paperID, parseInt(body.paperID))));

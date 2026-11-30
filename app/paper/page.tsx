@@ -18,13 +18,18 @@ export default function Page() {
         <div className="flex flex-col min-h-screen p-8 md:px-20">
           <div className="flex flex-col md:flex-row gap-2 align-middle mx-auto md:mx-0">
             <h1 className="text-2xl font-semibold"><FontAwesomeIcon icon={faNewspaper} /> Your Papers</h1>
-            <Link href={"/paper/create"} className="hover:text-sky-500 bg-slate-300 dark:bg-slate-800 w-fit mx-auto md:mx-0 py-1 px-2 rounded-xl"><FontAwesomeIcon icon={faPlus} /> Create</Link>
+            <CreatePaperButton />
           </div>
           <Papers />
         </div>
       </Suspense>
     </main>
   );
+}
+async function CreatePaperButton() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session || session.user.readOnly) return null;
+  return (<Link href={"/paper/create"} className="hover:text-sky-500 bg-slate-300 dark:bg-slate-800 w-fit mx-auto md:mx-0 py-1 px-2 rounded-xl"><FontAwesomeIcon icon={faPlus} /> Create</Link>);
 }
 
 async function Papers() {
@@ -38,7 +43,7 @@ async function Papers() {
         {userInfo.invites.filter((invite) => invite.status === "pending").length >= 1 && <InviteUI inviteCount={userInfo.invites.filter((invite) => invite.status === "pending").length} />}
         <p>You aren&apos;t a staff member on any papers!</p>
         <p>Please ask your manager/admin to invite <b>{session.user.email}</b> to a paper.</p>
-        <p>Alternatively, you can <Link href={"/paper/create"} className="underline hover:text-sky-500">create one here</Link>.</p>
+        {!session.user.readOnly && <p>Alternatively, you can <Link href={"/paper/create"} className="underline hover:text-sky-500">create one here</Link>.</p>}
       </div>
     )
   }

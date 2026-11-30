@@ -22,7 +22,7 @@ async function CreateInterviewPage({ params }: { params: Promise<{ id: string }>
   if (!session) return (<PaperNotFound />);
   const paper = await db.query.paperTable.findFirst({ where: { id: parseInt((await params).id) }, with: { staff: true, interviews: true, questions: true } });
   if (!paper || !paper.staff.find((a) => a.userID === session.user.id)) return (<PaperNotFound />);
-  if (!["manager", "writer"].includes(paper.staff.find((e) => e.userID === session.user.id)!.role)) return (<NoPermission backLink={`/paper/${(await params).id}/interviews`} />);
+  if (!["manager", "writer"].includes(paper.staff.find((e) => e.userID === session.user.id)!.role) || session.user.readOnly) return (<NoPermission backLink={`/paper/${(await params).id}/interviews`} />);
   return (
     <div className="flex flex-col gap-2">
       <BackButton link={`/paper/${(await params).id}/interviews`} />

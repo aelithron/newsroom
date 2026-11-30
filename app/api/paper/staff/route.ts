@@ -18,6 +18,7 @@ export async function PATCH(req: NextRequest) {
   const paper = await db.query.paperTable.findFirst({ where: { id: parseInt(body.paperID) }, with: { staff: true } });
   if (!paper || !paper.staff.find((e) => e.userID === session.user.id)) return NextResponse.json({ error: "not_found", message: "Either that paper ID doesn't exist, or you don't have permission to access it." }, { status: 404 });
   if (paper.staff.find((e) => e.userID === session.user.id)!.role !== "manager") return NextResponse.json({ error: "no_permission", message: "You don't have permission on this paper to do this." }, { status: 403 });
+  if (session.user.readOnly) return NextResponse.json({ error: "read_only", message: "Your account was made read-only by a global admin, and thus cannot do this." }, { status: 403 });
   if (!paper.staff.find((i) => i.userID === (body.userID as string).trim())) return NextResponse.json({ error: "not_found_user", message: "That user ID doesn't exist or isn't staff on that paper." });
   const changes = { role: (body.role as string).trim().length >= 1 ? ((body.role as string).trim() as "manager" | "writer" | "reader") : undefined };
   if (Object.keys(changes).length < 1) return NextResponse.json({ success: true, message: "No valid changes were requested.", changeFlag: true });
@@ -39,8 +40,9 @@ export async function DELETE(req: NextRequest) {
   const paper = await db.query.paperTable.findFirst({ where: { id: parseInt(body.paperID) }, with: { staff: true } });
   if (!paper || !paper.staff.find((e) => e.userID === session.user.id)) return NextResponse.json({ error: "not_found", message: "Either that paper ID doesn't exist, or you don't have permission to access it." }, { status: 404 });
   if (paper.staff.find((e) => e.userID === session.user.id)!.role !== "manager") return NextResponse.json({ error: "no_permission", message: "You don't have permission on this paper to do this." }, { status: 403 });
-  if (!paper.staff.find((i) => i.userID === (body.userID as string).trim())) return NextResponse.json({ error: "not_found_user", message: "That user ID doesn't exist or isn't staff on that paper." });
-  if ((body.userID as string).trim() === session.user.id) return NextResponse.json({ error: "self_removal", message: "You cannot remove yourself using this page! Please use the user settings to resign this paper, have another manager remove you, or delete the paper." });
+  if (session.user.readOnly) return NextResponse.json({ error: "read_only", message: "Your account was made read-only by a global admin, and thus cannot do this." }, { status: 403 });
+  if (!paper.staff.find((i) => i.userID === (body.userID as string).trim())) return NextResponse.json({ error: "not_found_user", message: "That user ID doesn't exist or isn't staff on that paper." }, { status: 404 });
+  if ((body.userID as string).trim() === session.user.id) return NextResponse.json({ error: "self_removal", message: "You cannot remove yourself using this page! Please use the user settings to resign this paper, have another manager remove you, or delete the paper." }, { status: 400 });
   await db.delete(staffTable).where(and(eq(staffTable.paperID, parseInt(body.paperID)), eq(staffTable.userID, (body.userID as string).trim())));
   return NextResponse.json({ success: true });
 }

@@ -50,7 +50,7 @@ async function InvitePage() {
           </div>
           {userInfo.invitingUsers.find((user) => user.id === invite.inviter) && <p className="text-sm">({userInfo.invitingUsers.find((user) => user.id === invite.inviter)!.email})</p>}
         </div>
-        <InviteControls inviteID={invite.id} paperID={invite.paperID} />
+        {!session.user.readOnly && <InviteControls inviteID={invite.id} paperID={invite.paperID} />}
       </div>)}
       {validInvites.length < 1 && <div className="text-center md:text-start md:col-span-2">
         <p>There are no valid invites for you to accept.</p>
