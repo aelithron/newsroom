@@ -30,7 +30,7 @@ async function StaffInvitePage({ params }: { params: Promise<{ id: string }> }) 
         <h2 className="text-xl pl-1 hidden md:block">-</h2>
         <h2 className="text-xl italic">{paper.name}</h2>
       </div>
-      <InviteMgr paperID={paper.id} inviter={session.user.id} origInvites={paper.invites} />
+      <InviteMgr paperID={paper.id} inviter={session.user.id} origInvites={paper.invites} readOnly={session.user.readOnly!} />
     </div>
   )
 }

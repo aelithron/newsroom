@@ -73,7 +73,7 @@ export async function ReadOnlyUser() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session || !session.user.readOnly) return null;
   return (
-    <div className="flex justify-center items-center min-w-max gap-2 px-4 py-1 md:px-8 bg-orange-400 dark:bg-orange-900 sticky top-0 z-10">
+    <div className="flex justify-center items-center min-w-max gap-2 px-4 py-1 md:px-8 bg-orange-400 dark:bg-orange-900 sticky top-0 z-9">
       <h1>Your account was made <b>read-only</b> by a global admin.</h1>
     </div>
   )

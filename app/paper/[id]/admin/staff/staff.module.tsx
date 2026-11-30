@@ -3,31 +3,32 @@ import { faSave, faUserMinus } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { type Dispatch, type SetStateAction, type SubmitEvent, useState } from "react";
 import crypto from "crypto";
+import { RoleParser } from "@/app/ui.module";
 
-export default function StaffList({ paperID, origStaff, memberships }: { paperID: number, origStaff: { userID: string, role: string }[], memberships: { id: string, name: string, email: string, image: string | null }[] }) {
+export default function StaffList({ paperID, origStaff, memberships, readOnly }: { paperID: number, origStaff: { userID: string, role: string }[], memberships: { id: string, name: string, email: string, image: string | null }[], readOnly: boolean }) {
   const [staff, setStaff] = useState<{ userID: string, role: string }[]>(origStaff);
   return (
     <div className="flex flex-col gap-2">
-      {staff.filter((staffUser) => staffUser.role === "manager").map((staffUser) => <StaffCard key={staffUser.userID} paperID={paperID} user={memberships.find((entry) => entry.id === staffUser.userID)} role={staffUser.role} staffList={staff} setStaffList={setStaff} />)}
-      {staff.filter((staffUser) => staffUser.role === "writer").map((staffUser) => <StaffCard key={staffUser.userID} paperID={paperID} user={memberships.find((entry) => entry.id === staffUser.userID)} role={staffUser.role} staffList={staff} setStaffList={setStaff} />)}
-      {staff.filter((staffUser) => staffUser.role === "reader").map((staffUser) => <StaffCard key={staffUser.userID} paperID={paperID} user={memberships.find((entry) => entry.id === staffUser.userID)} role={staffUser.role} staffList={staff} setStaffList={setStaff} />)}
+      {staff.filter((staffUser) => staffUser.role === "manager").map((staffUser) => <StaffCard key={staffUser.userID} paperID={paperID} user={memberships.find((entry) => entry.id === staffUser.userID)} role={staffUser.role} staffList={staff} setStaffList={setStaff} readOnly={readOnly} />)}
+      {staff.filter((staffUser) => staffUser.role === "writer").map((staffUser) => <StaffCard key={staffUser.userID} paperID={paperID} user={memberships.find((entry) => entry.id === staffUser.userID)} role={staffUser.role} staffList={staff} setStaffList={setStaff} readOnly={readOnly} />)}
+      {staff.filter((staffUser) => staffUser.role === "reader").map((staffUser) => <StaffCard key={staffUser.userID} paperID={paperID} user={memberships.find((entry) => entry.id === staffUser.userID)} role={staffUser.role} staffList={staff} setStaffList={setStaff} readOnly={readOnly} />)}
     </div>
   )
 }
-function StaffCard({ paperID, user, role, staffList, setStaffList }: { paperID: number, user: { id: string, name: string, email: string, image: string | null } | undefined, role: string, staffList: { userID: string, role: string }[], setStaffList: Dispatch<SetStateAction<{ userID: string, role: string }[]>> }) {
+function StaffCard({ paperID, user, role, staffList, setStaffList, readOnly }: { paperID: number, user: { id: string, name: string, email: string, image: string | null } | undefined, role: string, staffList: { userID: string, role: string }[], setStaffList: Dispatch<SetStateAction<{ userID: string, role: string }[]>>, readOnly: boolean }) {
   if (!user) return null;
   const gravatarURL = `https://gravatar.com/avatar/${crypto.createHash("sha256").update(user.email.toLowerCase().trim()).digest("hex")}`;
   return (
     <div className="flex gap-2 p-2 rounded-lg bg-slate-300 dark:bg-slate-800 w-full md:w-fit">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={user.image || gravatarURL} alt="User Profile Picture" width={90} height={90} className="rounded-lg" referrerPolicy="no-referrer" />
+      <img src={user.image || gravatarURL} alt="User Profile Picture" width={100} height={100} className="rounded-lg" referrerPolicy="no-referrer" />
       <div className="flex flex-col gap-1">
         <div className="flex gap-2">
           <h2 className="font-semibold text-lg">{user.name}</h2>
-          <RemoveStaff paperID={paperID} userID={user.id} userName={user.name} staffList={staffList} setStaffList={setStaffList} />
+          {!readOnly && <RemoveStaff paperID={paperID} userID={user.id} userName={user.name} staffList={staffList} setStaffList={setStaffList} />}
         </div>
         <p>Email: {user.email}</p>
-        <StaffEditor paperID={paperID} user={user} currentRole={role} staffList={staffList} setStaffList={setStaffList} />
+        {!readOnly ? <StaffEditor paperID={paperID} user={user} currentRole={role} staffList={staffList} setStaffList={setStaffList} /> : <div className="flex gap-2 items-center"><RoleParser role={role} /></div>}
       </div>
     </div>
   )

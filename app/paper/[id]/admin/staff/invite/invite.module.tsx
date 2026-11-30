@@ -4,7 +4,7 @@ import { faEnvelope, faUserMinus } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { SubmitEvent, useState } from "react";
 
-export default function InviteMgr({ paperID, inviter, origInvites }: { paperID: number, inviter: string, origInvites: { paperID: number, id: number, email: string, role: "reader" | "writer" | "manager", status: "pending" | "declined" | "accepted", inviter: string | null }[] }) {
+export default function InviteMgr({ paperID, inviter, origInvites, readOnly }: { paperID: number, inviter: string, origInvites: { paperID: number, id: number, email: string, role: "reader" | "writer" | "manager", status: "pending" | "declined" | "accepted", inviter: string | null }[], readOnly: boolean }) {
   const [invites, setInvites] = useState<{ paperID: number, id: number, email: string, role: "reader" | "writer" | "manager", status: "pending" | "declined" | "accepted", inviter: string | null }[]>(origInvites);
   const [email, setEmail] = useState<string>("");
   const [role, setRole] = useState<"reader" | "writer" | "manager" | "unselected">("unselected");
@@ -58,7 +58,7 @@ export default function InviteMgr({ paperID, inviter, origInvites }: { paperID: 
   }
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-      <form onSubmit={handleSubmit} className="flex flex-col gap-2">
+      {!readOnly && <form onSubmit={handleSubmit} className="flex flex-col gap-2">
         <h1 className="text-xl font-semibold mb-2 text-center md:text-start">Send Invite</h1>
         <label className="font-semibold flex justify-between w-81 mx-auto md:mx-0"><p>Email</p> <p className="text-red-400">*</p></label>
         <input className="bg-slate-300 dark:bg-slate-800 w-81 p-1 rounded-lg mx-auto md:mx-0" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -70,7 +70,7 @@ export default function InviteMgr({ paperID, inviter, origInvites }: { paperID: 
           <option value="manager">Manager</option>
         </select>
         <button type="submit" className="bg-violet-300 dark:bg-violet-800 px-2 py-1 rounded-lg hover:text-sky-500 w-fit mt-2 mx-auto md:mx-0 mb-4"><FontAwesomeIcon icon={faEnvelope} /> Send</button>
-      </form>
+      </form>}
       <div className="lg:col-span-2">
         <h1 className="text-xl font-semibold text-center md:text-start">Pending Invites</h1>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-2">
@@ -79,11 +79,11 @@ export default function InviteMgr({ paperID, inviter, origInvites }: { paperID: 
               <h2 className="font-semibold">{invite.email}</h2>
               <RoleParser role={invite.role} />
             </div>
-            <button onClick={() => cancelInvite(invite.id, invite.email, invite.role)} className="bg-red-300 dark:bg-red-600 rounded-xl px-2 py-1 hover:text-sky-500"><FontAwesomeIcon icon={faUserMinus} /></button>
+            {!readOnly && <button onClick={() => cancelInvite(invite.id, invite.email, invite.role)} className="bg-red-300 dark:bg-red-600 rounded-xl px-2 py-1 hover:text-sky-500"><FontAwesomeIcon icon={faUserMinus} /></button>}
           </div>)}
           {invites.filter((i) => i.status === "pending").length < 1 && <div className="flex flex-col lg:col-span-2 text-center md:text-start">
             <p>There are no pending invites on this paper!</p>
-            <p>Send one using the form.</p>
+            {!readOnly && <p>Send one using the form.</p>}
           </div>}
         </div>
       </div>

@@ -30,7 +30,7 @@ async function GeneralAdminPage({ params }: { params: Promise<{ id: string }> })
         <h2 className="text-xl pl-1 hidden md:block">-</h2>
         <h2 className="text-xl italic">{paper.name}</h2>
       </div>
-      <GeneralAdmin paperID={paper.id} curName={paper.name} />
+      <GeneralAdmin paperID={paper.id} curName={paper.name} readOnly={session.user.readOnly!} />
     </div>
   )
 }

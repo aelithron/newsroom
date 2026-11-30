@@ -32,7 +32,7 @@ async function StaffListPage({ params }: { params: Promise<{ id: string }> }) {
         <h2 className="text-xl italic">{paper.name}</h2>
         <Link href={`/paper/${(await params).id}/admin/staff/invite`} className="hover:text-sky-500 px-2 py-1 bg-violet-300 dark:bg-violet-800 rounded-xl md:ml-2"><FontAwesomeIcon icon={faEnvelope} /> Invites</Link>
       </div>
-      <StaffList paperID={paper.id} origStaff={paper.staff} memberships={paper.memberships} />
+      <StaffList paperID={paper.id} origStaff={paper.staff} memberships={paper.memberships} readOnly={session.user.readOnly!} />
     </div>
   )
 }
