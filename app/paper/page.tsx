@@ -39,7 +39,7 @@ async function Papers() {
   if (!userInfo) return null;
   if (userInfo.papers.length < 1) {
     return (
-      <div className="flex flex-col gap-1 mt-2">
+      <div className="flex flex-col text-center md:text-start gap-1 mt-2">
         {userInfo.invites.filter((invite) => invite.status === "pending").length >= 1 && <InviteUI inviteCount={userInfo.invites.filter((invite) => invite.status === "pending").length} />}
         <p>You aren&apos;t a staff member on any papers!</p>
         <p>Please ask your manager/admin to invite <b>{session.user.email}</b> to a paper.</p>
@@ -62,7 +62,7 @@ async function Papers() {
 
 function InviteUI({ inviteCount }: { inviteCount: number }) {
   return (
-    <div className="flex flex-col md:flex-row items-center gap-3 p-2 rounded-lg bg-slate-300 dark:bg-slate-800 md:text-lg w-fit">
+    <div className="flex flex-col md:flex-row items-center gap-3 p-2 rounded-lg bg-slate-300 dark:bg-slate-800 md:text-lg w-fit mx-auto md:mx-0">
       <FontAwesomeIcon icon={faEnvelope} size="lg" />
       <p>You have {inviteCount > 1 ? "pending invites" : "a pending invite"} to join {inviteCount > 1 ? "papers" : "a paper"}!</p>
       <Link href={"/paper/invite"} className="bg-violet-300 dark:bg-violet-800 py-1 px-2 rounded-lg hover:text-sky-500 mx-auto md:mx-0">Go to Invites <FontAwesomeIcon icon={faArrowRight} /></Link>
