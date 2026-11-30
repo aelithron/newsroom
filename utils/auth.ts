@@ -8,7 +8,7 @@ export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
   plugins: [
     admin({
-      bannedUserMessage: (user) => { return user.banReason ? `You have been banned from Newsroom. Reason: ${user.banReason}` : "You have been banned from Newsroom." }
+      bannedUserMessage: (user) => { return `You have been banned from Newsroom.${user.banReason ? `\nReason: ${user.banReason}` : ""}${user.banExpires ? `\nExpires: ${new Date(user.banExpires).toLocaleString(undefined, { year: "2-digit", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })}` : "\nExpires: Never"}`}
     })
   ],
   emailAndPassword: { enabled: true },
@@ -22,5 +22,6 @@ export const auth = betterAuth({
       prompt: "select_account consent"
     }
   },
-  account: { accountLinking: { enabled: true, trustedProviders: ["google"] } }
+  account: { accountLinking: { enabled: true, trustedProviders: ["google"] } },
+  user: { additionalFields: { readOnly: { type: "boolean", defaultValue: false, required: false, input: false } } }
 });

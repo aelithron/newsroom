@@ -1,13 +1,13 @@
 import { BackButton, ItemNotFound, Loader, NoPermission } from "@/app/ui.module";
 import { auth } from "@/utils/auth";
 import { db } from "@/utils/db";
-import { faCheck, faUser, faX } from "@fortawesome/free-solid-svg-icons";
+import { faBan, faCheck, faUser, faX } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Metadata } from "next";
 import { headers } from "next/headers";
 import { Suspense } from "react";
 import crypto from "crypto";
-import UserActions from "./user.module";
+import UserActions, { ClientTime } from "./user.module";
 
 export const metadata: Metadata = { title: "User | Global Admin" };
 export default function Page({ params }: { params: Promise<{ userid: string }> }) {
@@ -41,8 +41,15 @@ async function UserInfo({ params }: { params: Promise<{ userid: string }> }) {
             <div className="flex flex-col">
               <h2 className="text-xl font-semibold">{user.name}</h2>
               <p>{user.email} <FontAwesomeIcon icon={user.emailVerified ? faCheck : faX} className={user.emailVerified ? "text-green-500" : "text-red-500"} /></p>
+              <p>Role: {user.role === "admin" ? "Global Admin" : "User"}</p>
             </div>
           </div>
+          {user.banned && <div className="flex flex-col gap-0.5 bg-slate-300 dark:bg-slate-800 p-2">
+            <h2 className="text-xl font-semibold"><FontAwesomeIcon icon={faBan} className="text-red-500" /> Banned</h2>
+            <p>This user is banned from Newsroom.</p>
+            <p>Reason: {user.banReason || "Unspecified"}</p>
+            <p>Expiry: {user.banExpires ? <ClientTime date={user.banExpires} /> : "Never"}</p>
+          </div>}
           <UserActions user={user} />
         </div>
       </div>

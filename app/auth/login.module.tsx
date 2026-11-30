@@ -4,6 +4,7 @@ import { faNewspaper, faSignIn, faUser, faUserPlus } from "@fortawesome/free-sol
 import { faGoogle } from "@fortawesome/free-brands-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { type SetStateAction, type Dispatch, useState } from "react";
+import { useRouter } from "next/navigation";
 
 type AuthTypes = { email: string, setEmail: Dispatch<SetStateAction<string>>, password: string, setPassword: Dispatch<SetStateAction<string>> }
 export default function AuthForm({ defaultMode }: { defaultMode: "signUp" | "signIn" }) {
@@ -24,6 +25,7 @@ export default function AuthForm({ defaultMode }: { defaultMode: "signUp" | "sig
   )
 }
 function SignUpForm({ email, setEmail, password, setPassword }: AuthTypes) {
+  const router = useRouter();
   const [name, setName] = useState<string>("");
   const [emailConf, setEmailConf] = useState<string>("");
   async function emailAuth(e: React.SubmitEvent) {
@@ -53,6 +55,7 @@ function SignUpForm({ email, setEmail, password, setPassword }: AuthTypes) {
       alert(`Sign up failed! ${res.error.message}`);
       return;
     }
+    router.push("/");
   }
   return (
     <form className="flex flex-col justify-center text-center gap-0.5" onSubmit={(e) => emailAuth(e)}>
@@ -70,6 +73,7 @@ function SignUpForm({ email, setEmail, password, setPassword }: AuthTypes) {
   )
 }
 function SignInForm({ email, setEmail, password, setPassword }: AuthTypes) {
+  const router = useRouter();
   async function emailAuth(e: React.SubmitEvent) {
     e.preventDefault();
     if (!email || email.trim().length < 1) {
@@ -85,6 +89,7 @@ function SignInForm({ email, setEmail, password, setPassword }: AuthTypes) {
       alert(`Login failed! ${res.error.message}`);
       return;
     }
+    router.push("/");
   }
   return (
     <form className="flex flex-col justify-center text-center gap-0.5" onSubmit={(e) => emailAuth(e)}>
