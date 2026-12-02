@@ -8,7 +8,8 @@ import { Suspense } from "react";
 import { auth } from "@/utils/auth";
 import { headers } from "next/headers";
 import crypto from "crypto";
-import { StopImpersonating, UserProfile } from "./framingclient.module";
+import { PaperDropdown, StopImpersonating, UserProfile } from "./framingclient.module";
+import { db } from "@/utils/db";
 
 export async function GeneralHeader() {
   return (
@@ -80,4 +81,42 @@ export async function ReadOnlyUser() {
       <h1>Your account was made <b>read-only</b> by a global admin.</h1>
     </div>
   )
+}
+
+export async function PaperHeader({ params }: { params: Promise<{ id: string }> }) {
+  return (
+    <header className="flex flex-col md:flex-row justify-center md:justify-between min-w-max gap-2 p-4 md:px-8 bg-violet-200 dark:bg-violet-950 sticky top-0 z-5">
+      <div className="flex flex-col md:flex-row gap-6 justify-center md:justify-start">
+        <Link href="/" className="flex align-middle items-center gap-1 justify-center md:justify-start">
+          <div className="flex gap-1 align-middle items-center hover:text-sky-500">
+            <FontAwesomeIcon icon={faNewspaper} size="lg" />
+            <h1 className="font-semibold text-xl">Newsroom</h1>
+          </div>
+          <p className="bg-amber-300 dark:bg-amber-600 p-1 rounded-lg ml-1 font-semibold">Beta</p>
+        </Link>
+        <Suspense>
+          <PaperDropdownWrapper params={params} />
+        </Suspense>
+      </div>
+      <Suspense>
+        <PaperLinks params={params} />
+        <AuthedButtons />
+      </Suspense>
+    </header>
+  );
+}
+async function PaperLinks({ params }: { params: Promise<{ id: string }> }) {
+  return (
+    <div>
+
+    </div>
+  )
+}
+async function PaperDropdownWrapper({ params }: { params: Promise<{ id: string }> }) {
+  if (Number.isNaN(parseInt((await params).id))) return null;
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return null;
+  const user = await db.query.user.findFirst({ where: { id: session.user.id }, with: { papers: true } });
+  if (!user) return null;
+  return (<PaperDropdown papers={user.papers} selectedPaper={parseInt((await params).id)} />);
 }
