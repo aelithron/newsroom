@@ -2,7 +2,7 @@ import Image from "next/image";
 import notByAI from "@/public/not-by-ai.svg";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGithub } from "@fortawesome/free-brands-svg-icons";
-import { faNewspaper, faSignIn, faToolbox, faUserPlus } from "@fortawesome/free-solid-svg-icons";
+import { faFileLines, faMicrophone, faNewspaper, faSignIn, faToolbox, faUserPlus } from "@fortawesome/free-solid-svg-icons";
 import Link from "next/link";
 import { Suspense } from "react";
 import { auth } from "@/utils/auth";
@@ -22,18 +22,18 @@ export async function GeneralHeader() {
         <p className="bg-amber-300 dark:bg-amber-600 p-1 rounded-lg ml-1 font-semibold">Beta</p>
       </Link>
       <Suspense fallback={<AuthButtons />}>
-        <AuthedButtons />
+        <AuthedButtons loadPaperLink={true} />
       </Suspense>
     </header>
   )
 }
-async function AuthedButtons() {
+async function AuthedButtons({ loadPaperLink }: { loadPaperLink: boolean }) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return (<AuthButtons />);
   const gravatarURL = `https://gravatar.com/avatar/${crypto.createHash("sha256").update(session.user.email.toLowerCase().trim()).digest("hex")}`;
   return (
-    <div className="flex gap-4 items-center justify-center md:justify-start">
-      <Link href={"/paper"} className="hover:text-sky-500"><FontAwesomeIcon icon={faNewspaper} /> Papers</Link>
+    <div className="flex gap-3 items-center justify-center md:justify-start">
+      {loadPaperLink && <Link href={"/paper"} className="hover:text-sky-500"><FontAwesomeIcon icon={faNewspaper} /> Papers</Link>}
       {session.user.role === "admin" && <Link href={"/admin"} className="hover:text-sky-500 bg-rose-300 dark:bg-rose-800 px-2 py-1 rounded-lg"><FontAwesomeIcon icon={faToolbox} /> Admin</Link>}
       <UserProfile imageURL={session.user.image || gravatarURL} name={session.user.name} />
     </div>
@@ -94,21 +94,29 @@ export async function PaperHeader({ params }: { params: Promise<{ id: string }> 
           </div>
           <p className="bg-amber-300 dark:bg-amber-600 p-1 rounded-lg ml-1 font-semibold">Beta</p>
         </Link>
-        <Suspense>
+        <Suspense fallback={<PaperDropdownFallback />}>
           <PaperDropdownWrapper params={params} />
         </Suspense>
       </div>
-      <Suspense>
-        <PaperLinks params={params} />
-        <AuthedButtons />
-      </Suspense>
+      <div className="flex gap-3 mx-auto md:mx-0">
+        <Suspense fallback={<PaperHeaderFallback />}>
+          <PaperLinks params={params} />
+          <AuthedButtons loadPaperLink={false} />
+        </Suspense>
+      </div>
     </header>
   );
 }
 async function PaperLinks({ params }: { params: Promise<{ id: string }> }) {
+  if (Number.isNaN(parseInt((await params).id))) return null;
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return null;
+  const user = await db.query.user.findFirst({ where: { id: session.user.id }, with: { papers: true } });
+  if (!user) return null;
   return (
-    <div>
-
+    <div className="flex gap-3 items-center justify-center md:justify-start">
+      <Link href={`/paper/${(await params).id}/articles`} className="hover:text-sky-500"><FontAwesomeIcon icon={faFileLines} /> Articles</Link>
+      <Link href={`/paper/${(await params).id}/interviews`} className="hover:text-sky-500"><FontAwesomeIcon icon={faMicrophone} /> Interviews</Link>
     </div>
   )
 }
@@ -119,4 +127,25 @@ async function PaperDropdownWrapper({ params }: { params: Promise<{ id: string }
   const user = await db.query.user.findFirst({ where: { id: session.user.id }, with: { papers: true } });
   if (!user) return null;
   return (<PaperDropdown papers={user.papers} selectedPaper={parseInt((await params).id)} />);
+}
+function PaperHeaderFallback() {
+  return (
+    <div className="flex gap-3">
+      <div className="flex gap-3 items-center justify-center md:justify-start">
+        <p><FontAwesomeIcon icon={faFileLines} /> Articles</p>
+        <p><FontAwesomeIcon icon={faMicrophone} /> Interviews</p>
+      </div>
+      <AuthButtons />
+    </div>
+  )
+}
+function PaperDropdownFallback() {
+  return (
+    <div className="flex gap-2 items-center justify-center md:justify-start">
+      <FontAwesomeIcon icon={faNewspaper} />
+      <select value={0} disabled={true} className="bg-violet-300 dark:bg-violet-900 py-1 px-2 rounded-lg">
+        <option value={"0"}>-- Papers Home --</option>
+      </select>
+    </div>
+  )
 }

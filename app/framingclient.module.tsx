@@ -3,7 +3,7 @@ import { authClient } from "@/utils/auth-client";
 import { faNewspaper, faSignOut } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 
 export function UserProfile({ imageURL, name }: { imageURL: string, name: string }) {
   const [isOpen, setIsOpen] = useState<boolean>(false);
@@ -51,11 +51,14 @@ export function PaperDropdown({ papers, selectedPaper }: { papers: { id: number,
     }
     router.push(`/paper/${id}`);
   }
+  useLayoutEffect(() => {
+    return () => { setSelectedID(selectedPaper.toString()) }
+  });
   return (
-    <div className="flex gap-2 items-center">
+    <div className="flex gap-2 items-center justify-center md:justify-start">
       <FontAwesomeIcon icon={faNewspaper} />
       <select value={selectedID} onChange={(e) => handleSelect(e.target.value)} className="bg-violet-300 dark:bg-violet-900 py-1 px-2 rounded-lg">
-        <option value={"0"}><b>--Papers Home--</b></option>
+        <option value={"0"}>-- Papers Home --</option>
         {papers.map((paper) => <div key={paper.id}>
           <option value={paper.id.toString()}>{paper.name}</option>
         </div>)}
