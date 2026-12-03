@@ -2,7 +2,7 @@ import Image from "next/image";
 import notByAI from "@/public/not-by-ai.svg";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGithub } from "@fortawesome/free-brands-svg-icons";
-import { faFileLines, faMicrophone, faNewspaper, faSignIn, faToolbox, faUserPlus } from "@fortawesome/free-solid-svg-icons";
+import { faFileLines, faMicrophone, faNewspaper, faSignIn, faToolbox, faUserPlus, faUsers } from "@fortawesome/free-solid-svg-icons";
 import Link from "next/link";
 import { Suspense } from "react";
 import { auth } from "@/utils/auth";
@@ -25,7 +25,7 @@ export async function GeneralHeader() {
         <AuthedButtons loadPaperLink={true} />
       </Suspense>
     </header>
-  )
+  );
 }
 async function AuthedButtons({ loadPaperLink }: { loadPaperLink: boolean }) {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -37,7 +37,7 @@ async function AuthedButtons({ loadPaperLink }: { loadPaperLink: boolean }) {
       {session.user.role === "admin" && <Link href={"/admin"} className="hover:text-sky-500 bg-rose-300 dark:bg-rose-800 px-2 py-1 rounded-lg"><FontAwesomeIcon icon={faToolbox} /> Admin</Link>}
       <UserProfile imageURL={session.user.image || gravatarURL} name={session.user.name} />
     </div>
-  )
+  );
 }
 function AuthButtons() {
   return (
@@ -45,7 +45,7 @@ function AuthButtons() {
       <Link href={"/auth"} className="py-1 px-2 rounded-lg bg-violet-300/60 dark:bg-violet-800 hover:text-sky-500"><FontAwesomeIcon icon={faSignIn} /> Sign In</Link>
       <Link href={"/auth?hint=signup"} className="py-1 px-2 rounded-lg bg-violet-300 dark:bg-violet-600 hover:text-sky-500"><FontAwesomeIcon icon={faUserPlus} /> Sign Up</Link>
     </div>
-  )
+  );
 }
 
 export async function Footer() {
@@ -56,7 +56,7 @@ export async function Footer() {
         <a href="https://notbyai.fyi" target="_blank"><Image src={notByAI} alt="Developed by a human, not AI!" /></a>
       </div>
     </footer>
-  )
+  );
 }
 
 export async function AdminImpersonation() {
@@ -70,7 +70,7 @@ export async function AdminImpersonation() {
       </div>
       <StopImpersonating userID={session.user.id} />
     </div>
-  )
+  );
 }
 
 export async function ReadOnlyUser() {
@@ -80,7 +80,36 @@ export async function ReadOnlyUser() {
     <div className="flex justify-center items-center min-w-max gap-2 px-4 py-1 md:px-8 bg-orange-400 dark:bg-orange-900 sticky top-0 z-9">
       <h1>Your account was made <b>read-only</b> by a global admin.</h1>
     </div>
-  )
+  );
+}
+
+export function AdminHeader() {
+  return (
+    <header className="flex flex-col md:flex-row justify-center md:justify-between min-w-max gap-2 p-4 md:px-8 bg-violet-200 dark:bg-violet-950 sticky top-0 z-5">
+      <div className="flex align-middle items-center gap-1 justify-center md:justify-start">
+        <Link href="/" className="flex align-middle items-center gap-1 justify-center md:justify-start">
+          <div className="flex gap-1 align-middle items-center hover:text-sky-500">
+            <FontAwesomeIcon icon={faNewspaper} size="lg" />
+            <h1 className="font-semibold text-xl">Newsroom</h1>
+          </div>
+          <p className="bg-amber-300 dark:bg-amber-600 p-1 rounded-lg ml-1 font-semibold">Beta</p>
+        </Link>
+        <Link href="/admin" className="bg-rose-300 dark:bg-rose-950 hover:text-sky-500 p-1 rounded-lg ml-2 font-semibold">Admin</Link>
+      </div>
+      <div className="flex items-center gap-2 mx-auto md:mx-0">
+        <Link href="/admin/users" className="hover:text-sky-500"><FontAwesomeIcon icon={faUsers} /> Users</Link>
+        <Suspense fallback={<AuthButtons />}>
+          <AdminProfileWrapper />
+        </Suspense>
+      </div>
+    </header>
+  );
+}
+async function AdminProfileWrapper() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return null;
+  const gravatarURL = `https://gravatar.com/avatar/${crypto.createHash("sha256").update(session.user.email.toLowerCase().trim()).digest("hex")}`;
+  return (<UserProfile imageURL={session.user.image || gravatarURL} name={session.user.name} />);
 }
 
 export async function PaperHeader({ params }: { params: Promise<{ id: string }> }) {
@@ -118,7 +147,7 @@ async function PaperLinks({ params }: { params: Promise<{ id: string }> }) {
       <Link href={`/paper/${(await params).id}/articles`} className="hover:text-sky-500"><FontAwesomeIcon icon={faFileLines} /> Articles</Link>
       <Link href={`/paper/${(await params).id}/interviews`} className="hover:text-sky-500"><FontAwesomeIcon icon={faMicrophone} /> Interviews</Link>
     </div>
-  )
+  );
 }
 async function PaperDropdownWrapper({ params }: { params: Promise<{ id: string }> }) {
   if (Number.isNaN(parseInt((await params).id))) return null;
@@ -137,7 +166,7 @@ function PaperHeaderFallback() {
       </div>
       <AuthButtons />
     </div>
-  )
+  );
 }
 function PaperDropdownFallback() {
   return (
@@ -147,5 +176,5 @@ function PaperDropdownFallback() {
         <option value={"0"}>-- Papers Home --</option>
       </select>
     </div>
-  )
+  );
 }

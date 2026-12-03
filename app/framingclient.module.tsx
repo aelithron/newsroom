@@ -18,7 +18,7 @@ export function UserProfile({ imageURL, name }: { imageURL: string, name: string
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={imageURL} alt="Profile Picture" height={40} width={40} className="rounded-lg ml-2" referrerPolicy="no-referrer" />
       </button>
-      {isOpen && <div className="absolute z-10 top-20 -translate-x-40 md:translate-x-0 md:top-17 md:right-[-25] w-80 bg-violet-300 dark:bg-violet-950 p-2 rounded-lg flex justify-between gap-4 items-center">
+      {isOpen && <div className="absolute z-15 top-20 -translate-x-40 md:translate-x-0 md:top-17 md:right-[-20] w-80 bg-violet-300 dark:bg-violet-950 p-2 rounded-lg flex justify-between gap-4 items-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={imageURL} alt="Profile Picture" height={60} width={60} className="rounded-lg ml-2" referrerPolicy="no-referrer" />
         <div className="flex flex-col gap-2 w-80">
