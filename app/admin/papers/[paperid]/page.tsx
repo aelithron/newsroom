@@ -6,6 +6,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Metadata } from "next";
 import { headers } from "next/headers";
 import { Suspense } from "react";
+import { PaperActions } from "./paper.module";
 
 export const metadata: Metadata = { title: "Paper | Global Admin" };
 export default function Page({ params }: { params: Promise<{ paperid: string }> }) {
@@ -31,11 +32,14 @@ async function PaperInfo({ params }: { params: Promise<{ paperid: string }> }) {
         <h2 className="text-xl">Global Admin</h2>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-1">
-        <div className="flex flex-col gap-1 bg-slate-300 dark:bg-slate-800 p-2 rounded-lg">
-          <h1 className="text-lg font-semibold"><FontAwesomeIcon icon={faNewspaper} /> {paper.name}</h1>
-          <p>Staff: {paper.staff.filter((s) => s.role === "manager").length} Manager(s), {paper.staff.filter((s) => s.role === "writer").length} Writer(s), {paper.staff.filter((s) => s.role === "reader").length} Reader(s) - <b>({paper.staff.length} total)</b></p>
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1 bg-slate-300 dark:bg-slate-800 p-2 rounded-lg">
+            <h1 className="text-lg font-semibold"><FontAwesomeIcon icon={faNewspaper} /> {paper.name}</h1>
+            <p>Staff: {paper.staff.filter((s) => s.role === "manager").length} Manager(s), {paper.staff.filter((s) => s.role === "writer").length} Writer(s), {paper.staff.filter((s) => s.role === "reader").length} Reader(s) - <b>({paper.staff.length} total)</b></p>
+          </div>
+          <PaperActions paper={paper} />
         </div>
-      </div>   
+      </div>
     </div>
   );
 }
