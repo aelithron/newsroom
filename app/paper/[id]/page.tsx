@@ -30,7 +30,7 @@ async function PaperHome({ params }: { params: Promise<{ id: string }> }) {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-1">
         <MenuCard link={`/paper/${paper.id}/articles`} icon={faFileLines} title="Articles" desc="Write and manage articles!" />
         <MenuCard link={`/paper/${paper.id}/interviews`} icon={faMicrophone} title="Interviews" desc="View and add interviews!" />
-        {paper.staff.find((a) => a.userID === session.user.id)!.role === "manager" && <MenuCard link={`/paper/${paper.id}/admin`} icon={faBriefcase} title="Administration" desc="Manage this paper's settings!" />}
+        {paper.staff.find((a) => a.userID === session.user.id)!.role === "manager" && <MenuCard link={`/paper/${paper.id}/management`} icon={faBriefcase} title="Management" desc="Manage this paper's settings and staff!" />}
       </div>
     </div>
   );

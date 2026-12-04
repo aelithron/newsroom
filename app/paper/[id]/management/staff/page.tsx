@@ -9,7 +9,7 @@ import { Suspense } from "react";
 import StaffList from "./staff.module";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Staff | Paper Admin" };
+export const metadata: Metadata = { title: "Staff | Paper Management" };
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   return (
     <main className="flex flex-col min-h-screen p-8 md:px-20">
@@ -25,12 +25,12 @@ async function StaffListPage({ params }: { params: Promise<{ id: string }> }) {
   if (paper.staff.find((a) => a.userID === session.user.id)!.role !== "manager") return (<NoPermission backLink={`/paper/${(await params).id}`} />)
   return (
     <div className="flex flex-col gap-2">
-      <BackButton link={`/paper/${(await params).id}/admin`} className="mb-2" />
+      <BackButton link={`/paper/${(await params).id}/management`} className="mb-2" />
       <div className="flex flex-col md:flex-row gap-1 align-middle items-center">
         <h1 className="font-semibold text-2xl"><FontAwesomeIcon icon={faUsers} /> Staff</h1>
         <h2 className="text-xl pl-1 hidden md:block">-</h2>
         <h2 className="text-xl italic">{paper.name}</h2>
-        <Link href={`/paper/${(await params).id}/admin/staff/invite`} className="hover:text-sky-500 px-2 py-1 bg-violet-300 dark:bg-violet-800 rounded-xl md:ml-2"><FontAwesomeIcon icon={faEnvelope} /> Invites</Link>
+        <Link href={`/paper/${(await params).id}/management/staff/invite`} className="hover:text-sky-500 px-2 py-1 bg-violet-300 dark:bg-violet-800 rounded-xl md:ml-2"><FontAwesomeIcon icon={faEnvelope} /> Invites</Link>
       </div>
       <StaffList paperID={paper.id} origStaff={paper.staff} memberships={paper.memberships} readOnly={session.user.readOnly!} />
     </div>
