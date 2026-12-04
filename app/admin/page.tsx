@@ -1,6 +1,6 @@
 import { BackButton, Loader, MenuCard, NoPermission } from "@/app/ui.module";
 import { auth } from "@/utils/auth";
-import { faToolbox, faUsers } from "@fortawesome/free-solid-svg-icons";
+import { faNewspaper, faToolbox, faUsers } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Metadata } from "next";
 import { headers } from "next/headers";
@@ -26,6 +26,7 @@ async function AdminHome() {
       <h2 className="text-center md:text-start">Welcome, {session.user.name}!</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-1">
         <MenuCard icon={faUsers} title="Users" desc="Manage all users on the instance." link="/admin/users" />
+        <MenuCard icon={faNewspaper} title="Papers" desc="Manage papers and their settings." link="/admin/papers" />
       </div>
     </div>
   );

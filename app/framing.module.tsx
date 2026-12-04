@@ -96,8 +96,9 @@ export function AdminHeader() {
         </Link>
         <Link href="/admin" className="bg-rose-300 dark:bg-rose-950 hover:text-sky-500 p-1 rounded-lg ml-2 font-semibold">Admin</Link>
       </div>
-      <div className="flex items-center gap-2 mx-auto md:mx-0">
+      <div className="flex items-center gap-3 mx-auto md:mx-0">
         <Link href="/admin/users" className="hover:text-sky-500"><FontAwesomeIcon icon={faUsers} /> Users</Link>
+        <Link href="/admin/papers" className="hover:text-sky-500"><FontAwesomeIcon icon={faNewspaper} /> Papers</Link>
         <Suspense fallback={<AuthButtons />}>
           <AdminProfileWrapper />
         </Suspense>
