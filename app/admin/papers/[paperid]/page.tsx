@@ -1,12 +1,14 @@
-import { BackButton, ItemNotFound, Loader, NoPermission } from "@/app/ui.module";
+import { BackButton, ItemNotFound, Loader, NoPermission, RoleParser } from "@/app/ui.module";
 import { auth } from "@/utils/auth";
 import { db } from "@/utils/db";
-import { faNewspaper } from "@fortawesome/free-solid-svg-icons";
+import { faNewspaper, faUsers } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Metadata } from "next";
 import { headers } from "next/headers";
 import { Suspense } from "react";
 import { PaperActions } from "./paper.module";
+import crypto from "crypto";
+import Link from "next/link";
 
 export const metadata: Metadata = { title: "Paper | Global Admin" };
 export default function Page({ params }: { params: Promise<{ paperid: string }> }) {
@@ -21,7 +23,7 @@ export default function Page({ params }: { params: Promise<{ paperid: string }> 
 async function PaperInfo({ params }: { params: Promise<{ paperid: string }> }) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session || session.user.role !== "admin") return (<NoPermission backLink="/" />);
-  const paper = await db.query.paperTable.findFirst({ where: { id: parseInt((await params).paperid.trim()) }, with: { staff: true, invites: true } });
+  const paper = await db.query.paperTable.findFirst({ where: { id: parseInt((await params).paperid.trim()) }, with: { staff: true, memberships: true, invites: true } });
   if (!paper) return (<ItemNotFound item="Paper" backLink="/admin/papers" />);
   return (
     <div className="flex flex-col gap-2">
@@ -32,14 +34,35 @@ async function PaperInfo({ params }: { params: Promise<{ paperid: string }> }) {
         <h2 className="text-xl">Global Admin</h2>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-1">
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1 bg-slate-300 dark:bg-slate-800 p-2 rounded-lg">
             <h1 className="text-lg font-semibold"><FontAwesomeIcon icon={faNewspaper} /> {paper.name}</h1>
             <p>Staff: {paper.staff.filter((s) => s.role === "manager").length} Manager(s), {paper.staff.filter((s) => s.role === "writer").length} Writer(s), {paper.staff.filter((s) => s.role === "reader").length} Reader(s) - <b>({paper.staff.length} total)</b></p>
+            <PaperActions paper={paper} />
           </div>
-          <PaperActions paper={paper} />
+          <div className="flex flex-col gap-2 bg-slate-300 dark:bg-slate-800 p-2 rounded-lg">
+            <h1 className="text-lg font-semibold"><FontAwesomeIcon icon={faUsers} /> Staff</h1>
+            {paper.staff.filter((s) => s.role === "manager").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} memberships={paper.memberships} />)}
+            {paper.staff.filter((s) => s.role === "writer").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} memberships={paper.memberships} />)}
+            {paper.staff.filter((s) => s.role === "reader").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} memberships={paper.memberships} />)}
+          </div>
         </div>
       </div>
     </div>
   );
+}
+async function StaffCard({ userID, role, memberships }: { userID: string, role: "manager" | "writer" | "reader", memberships: { id: string, name: string, image: string | null, email: string }[]; }) {
+  const user = memberships.find((user) => user.id === userID);
+  if (!user) return null;
+  const gravatarURL = `https://gravatar.com/avatar/${crypto.createHash("sha256").update(user.email.toLowerCase().trim()).digest("hex")}`;
+  return (
+    <Link href={`/admin/users/${user.id}`} className="flex gap-2">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={user.image || gravatarURL} alt="Profile Picture" width={80} height={80} className="rounded-lg" referrerPolicy="no-referrer" />
+      <div className="flex flex-col">
+        <h1 className="text-lg font-semibold underline hover:text-sky-500">{user.name}</h1>
+        <RoleParser role={role} />
+      </div>
+    </Link>
+  )
 }
