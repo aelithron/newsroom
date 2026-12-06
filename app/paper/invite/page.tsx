@@ -2,7 +2,7 @@ import { GeneralHeader } from "@/app/framing.module";
 import { BackButton, Loader, RoleParser } from "@/app/ui.module";
 import { auth } from "@/utils/auth";
 import { db } from "@/utils/db";
-import { faEnvelope, faNewspaper } from "@fortawesome/free-solid-svg-icons";
+import { faEnvelope, faNewspaper, faToolbox } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { headers } from "next/headers";
 import { Suspense } from "react";
@@ -41,7 +41,7 @@ async function InvitePage() {
       {validInvites.map((invite) => <div key={invite.id} className="flex flex-col gap-2 bg-slate-300 dark:bg-slate-800 rounded-lg p-2">
         <h2 className="font-semibold text-lg"><FontAwesomeIcon icon={faNewspaper} /> {(userInfo.invitedPapers.find((paper) => paper.id === invite.paperID) || { name: "Unknown/Invalid Paper" }).name}</h2>
         <RoleParser role={invite.role} />
-        <div className="flex flex-col md:flex-row gap-1 md:items-center">
+        {!invite.adminSent && <div className="flex flex-col md:flex-row gap-1 md:items-center">
           <div className="flex gap-1 md:items-center">
             <p>Inviter: </p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -49,7 +49,8 @@ async function InvitePage() {
             <p>{(userInfo.invitingUsers.find((user) => user.id === invite.inviter) || { name: "Unknown" }).name}</p>
           </div>
           {userInfo.invitingUsers.find((user) => user.id === invite.inviter) && <p className="text-sm">({userInfo.invitingUsers.find((user) => user.id === invite.inviter)!.email})</p>}
-        </div>
+        </div>}
+        {invite.adminSent && <p>Inviter: <FontAwesomeIcon icon={faToolbox} /> <b>a Global Admin</b></p>}
         {!session.user.readOnly && <InviteControls inviteID={invite.id} paperID={invite.paperID} />}
       </div>)}
       {validInvites.length < 1 && <div className="text-center md:text-start md:col-span-2">

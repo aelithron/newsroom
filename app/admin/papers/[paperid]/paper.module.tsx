@@ -1,5 +1,5 @@
 "use client";
-import { faSave, faTrash, faUserMinus, faUserPlus, faUsers } from "@fortawesome/free-solid-svg-icons";
+import { faEnvelope, faPlus, faSave, faTrash, faUserMinus, faUserPlus, faUsers } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter } from "next/navigation";
 import { Dispatch, SetStateAction, SubmitEvent, useState } from "react";
@@ -45,10 +45,10 @@ export function AdminStaffUI({ paper }: { paper: { id: number, name: string, sta
         <h1 className="text-lg font-semibold"><FontAwesomeIcon icon={faUsers} /> Staff</h1>
         <button onClick={() => setAddFormShown(!addFormShown)} className="bg-violet-300 dark:bg-violet-800 py-1 px-2 rounded-lg hover:text-sky-500"><FontAwesomeIcon icon={faUserPlus} /> Add Staff</button>
       </div>
-      {addFormShown && <AddStaffForm staff={allStaff} setStaff={setAllStaff} />}
+      {addFormShown && <AddStaffForm paperID={paper.id} staff={allStaff} setStaff={setAllStaff} setAddFormShown={setAddFormShown} />}
       {allStaff.filter((s) => s.role === "manager").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} paper={paper} staff={allStaff} setStaff={setAllStaff} />)}
       {allStaff.filter((s) => s.role === "writer").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} paper={paper} staff={allStaff} setStaff={setAllStaff} />)}
-      {allStaff.filter((s) => s.role === "reader").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} paper={paper} staff={allStaff} setStaff={setAllStaff}  />)}
+      {allStaff.filter((s) => s.role === "reader").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} paper={paper} staff={allStaff} setStaff={setAllStaff} />)}
       {allStaff.length < 1 && <div className="flex flex-col">
         <p>There are no staff on this paper! This likely means one of the following happened:</p>
         <p>- All staff deleted their Newsroom accounts</p>
@@ -137,16 +137,53 @@ function EditStaffRole({ paperID, userID, curRole, staff, setStaff }: { paperID:
     </form>
   );
 }
-function AddStaffForm({ staff, setStaff }: { staff: { userID: string, role: "manager" | "writer" | "reader" }[], setStaff: Dispatch<SetStateAction<{ userID: string, role: "manager" | "writer" | "reader" }[]>> }) {
+function AddStaffForm({ paperID, staff, setStaff, setAddFormShown }: { paperID: number, staff: { userID: string, role: "manager" | "writer" | "reader" }[], setStaff: Dispatch<SetStateAction<{ userID: string, role: "manager" | "writer" | "reader" }[]>>, setAddFormShown: Dispatch<SetStateAction<boolean>> }) {
   const [email, setEmail] = useState<string>("");
+  const [role, setRole] = useState<"manager" | "writer" | "reader" | "unselected">("unselected");
   const [mode, setMode] = useState<"invite" | "force">("invite");
   async function handleSubmit(e: SubmitEvent) {
     e.preventDefault();
+    if (!email || email.trim().length < 1) {
+      alert("Please enter an email!");
+      return;
+    }
+    if (!role || role === "unselected") {
+      alert("Please select a role!");
+      return;
+    }
+    let body;
+    try {
+      const res = await fetch("/api/admin/paper/staff", { method: "POST", body: JSON.stringify({ paperID, email: email.trim().toLowerCase(), role, mode }) });
+      body = await res.json();
+    } catch (e) {
+      console.error(`Error editing the user's role!\n${e}`);
+      alert(`Error editing the user's role: unknown (check browser console)`);
+      return;
+    }
+    if (body.error) {
+      alert(`Error editing the user's role: ${body.message} (${body.error})`)
+      return;
+    }
+    setAddFormShown(false);
   }
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-2 p-1 rounded-lg bg-slate-400/70 dark:bg-slate-900/70">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-2 p-2 rounded-lg bg-slate-400/70 dark:bg-slate-900/70">
       <h1 className="font-semibold text-lg"><FontAwesomeIcon icon={faUserPlus} /> Add Staff</h1>
-      
+      <label className="font-semibold flex justify-between w-81 mx-auto md:mx-0"><p>Mode</p> <p className="text-red-400">*</p></label>
+      <div className="flex gap-2">
+        <button type="button" onClick={() => setMode("invite")} className={`hover:text-sky-500 p-1 rounded-lg ${mode === "invite" ? "bg-violet-300 dark:bg-violet-900" : "bg-violet-200 dark:bg-violet-950"}`}><FontAwesomeIcon icon={faEnvelope} /> Invite</button>
+        <button type="button" onClick={() => setMode("force")} className={`hover:text-sky-500 p-1 rounded-lg ${mode === "force" ? "bg-violet-300 dark:bg-violet-900" : "bg-violet-200 dark:bg-violet-950"}`}><FontAwesomeIcon icon={faPlus} /> Force-Add</button>
+      </div>
+      <label className="font-semibold flex justify-between w-81 mx-auto md:mx-0"><p>Email</p> <p className="text-red-400">*</p></label>
+      <input className="bg-slate-300 dark:bg-slate-800 w-81 p-1 rounded-lg mx-auto md:mx-0" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <label className="font-semibold flex justify-between w-81 mx-auto md:mx-0"><p>Role</p> <p className="text-red-400">*</p></label>
+      <select className="bg-slate-300 dark:bg-slate-800 w-81 p-1 rounded-lg mx-auto md:mx-0" value={role} onChange={(e) => setRole(e.target.value as "manager" | "reader" | "writer")}>
+        <option value="unselected" disabled={true}>-- Select a Role --</option>
+        <option value="reader">Reader</option>
+        <option value="writer">Writer</option>
+        <option value="manager">Manager</option>
+      </select>
+      <button type="submit" className="bg-violet-300 dark:bg-violet-800 py-1 px-2 mt-1 rounded-lg w-fit mx-auto md:mx-0 hover:text-sky-500"><FontAwesomeIcon icon={mode === "force" ? faPlus : faEnvelope} /> {mode === "force" ? "Add Staff" : "Invite Staff"}</button>
     </form>
   );
 }
