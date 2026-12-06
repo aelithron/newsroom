@@ -1,8 +1,10 @@
 "use client";
-import { faSave, faTrash, faUserMinus } from "@fortawesome/free-solid-svg-icons";
+import { faSave, faTrash, faUserMinus, faUserPlus, faUsers } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter } from "next/navigation";
-import { SubmitEvent, useState } from "react";
+import { Dispatch, SetStateAction, SubmitEvent, useState } from "react";
+import crypto from "crypto";
+import Link from "next/link";
 
 export function PaperActions({ paper }: { paper: { id: number, name: string } }) {
   const router = useRouter();
@@ -34,13 +36,37 @@ export function PaperActions({ paper }: { paper: { id: number, name: string } })
   );
 }
 
-export function RemoveStaff({ user, paper, role }: { user: { id: string, name: string }, paper: { id: number, name: string }, role: string }) {
-  async function handleClick() {
-    const check = confirm(`Are you sure you want to remove "${user.name}" from "${paper.name}" using admin powers?\nThey are currently a ${role} of this paper.\nThey won't be able to access the paper unless re-added by a manager of the paper or a Global Admin.`);
+export function AdminStaffUI({ paper }: { paper: { id: number, name: string, staff: { userID: string, role: "manager" | "writer" | "reader" }[], memberships: { id: string, name: string, image: string | null, email: string }[] } }) {
+  const [allStaff, setAllStaff] = useState<{ userID: string, role: "manager" | "writer" | "reader" }[]>(paper.staff);
+  const [addFormShown, setAddFormShown] = useState<boolean>(false);
+  return (
+    <div className="flex flex-col gap-2 bg-slate-300 dark:bg-slate-800 p-2 rounded-lg">
+      <div className="flex gap-2 mx-auto md:mx-0">
+        <h1 className="text-lg font-semibold"><FontAwesomeIcon icon={faUsers} /> Staff</h1>
+        <button onClick={() => setAddFormShown(!addFormShown)} className="bg-violet-300 dark:bg-violet-800 py-1 px-2 rounded-lg hover:text-sky-500"><FontAwesomeIcon icon={faUserPlus} /> Add Staff</button>
+      </div>
+      {addFormShown && <AddStaffForm staff={allStaff} setStaff={setAllStaff} />}
+      {allStaff.filter((s) => s.role === "manager").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} paper={paper} staff={allStaff} setStaff={setAllStaff} />)}
+      {allStaff.filter((s) => s.role === "writer").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} paper={paper} staff={allStaff} setStaff={setAllStaff} />)}
+      {allStaff.filter((s) => s.role === "reader").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} paper={paper} staff={allStaff} setStaff={setAllStaff}  />)}
+      {allStaff.length < 1 && <div className="flex flex-col">
+        <p>There are no staff on this paper! This likely means one of the following happened:</p>
+        <p>- All staff deleted their Newsroom accounts</p>
+        <p>- A Global Admin removed all staff from the paper</p>
+      </div>}
+    </div>
+  );
+}
+function StaffCard({ userID, role, paper, staff, setStaff }: { userID: string, role: "manager" | "writer" | "reader", paper: { name: string, id: number, memberships: { id: string, name: string, image: string | null, email: string }[]; }, staff: { userID: string, role: "manager" | "writer" | "reader" }[], setStaff: Dispatch<SetStateAction<{ userID: string, role: "manager" | "writer" | "reader" }[]>> }) {
+  const user = paper.memberships.find((user) => user.id === userID);
+  if (!user) return null;
+  const gravatarURL = `https://gravatar.com/avatar/${crypto.createHash("sha256").update(user.email.toLowerCase().trim()).digest("hex")}`;
+  async function handleDelete() {
+    const check = confirm(`Are you sure you want to remove "${user!.name}" from "${paper.name}" using admin powers?\nThey are currently a ${role} of this paper.\nThey won't be able to access the paper unless re-added by a manager of the paper or a Global Admin.`);
     if (!check) return;
     let body;
     try {
-      const res = await fetch("/api/admin/paper/staff", { method: "DELETE", body: JSON.stringify({ paperID: paper.id, userID: user.id }) });
+      const res = await fetch("/api/admin/paper/staff", { method: "DELETE", body: JSON.stringify({ paperID: paper.id, userID: user!.id }) });
       body = await res.json();
     } catch (e) {
       console.error(`Error removing the user!\n${e}`);
@@ -51,11 +77,24 @@ export function RemoveStaff({ user, paper, role }: { user: { id: string, name: s
       alert(`Error removing the user: ${body.message} (${body.error})`)
       return;
     }
-    window.location.reload();
+    const base = [...staff].filter((s) => s.userID !== userID);
+    setStaff(base);
   }
-  return (<button onClick={handleClick} className="hover:text-sky-500"><FontAwesomeIcon icon={faUserMinus} /></button>);
+  return (
+    <div className="flex gap-2">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <Link href={`/admin/users/${user.id}`}><img src={user.image || gravatarURL} alt="Profile Picture" width={80} height={80} className="rounded-lg" referrerPolicy="no-referrer" /></Link>
+      <div className="flex flex-col">
+        <div className="flex gap-2">
+          <Link href={`/admin/users/${user.id}`} className="text-lg font-semibold underline hover:text-sky-500">{user.name}</Link>
+          <button onClick={handleDelete} className="hover:text-sky-500"><FontAwesomeIcon icon={faUserMinus} /></button>
+        </div>
+        <EditStaffRole paperID={paper.id} userID={user.id} curRole={role} staff={staff} setStaff={setStaff} />
+      </div>
+    </div>
+  )
 }
-export function EditStaffRole({ paperID, userID, curRole }: { paperID: number, userID: string, curRole: "manager" | "writer" | "reader" }) {
+function EditStaffRole({ paperID, userID, curRole, staff, setStaff }: { paperID: number, userID: string, curRole: "manager" | "writer" | "reader", staff: { userID: string, role: "manager" | "writer" | "reader" }[], setStaff: Dispatch<SetStateAction<{ userID: string, role: "manager" | "writer" | "reader" }[]>> }) {
   const [edited, setEdited] = useState<boolean>(false);
   const [role, setRole] = useState<string>(curRole);
   async function handleSubmit(e: SubmitEvent) {
@@ -74,6 +113,11 @@ export function EditStaffRole({ paperID, userID, curRole }: { paperID: number, u
       return;
     }
     setEdited(false);
+    if (!body.changeFlag) {
+      const base = [...staff].filter((s) => s.userID !== userID);
+      base.push({ userID, role: role as "manager" | "writer" | "reader" });
+      setStaff(base);
+    }
   }
   function handleRoleChange(newVal: string) {
     setRole(newVal);
@@ -90,6 +134,19 @@ export function EditStaffRole({ paperID, userID, curRole }: { paperID: number, u
         </select>
         {edited && <button type="submit" className="p-1 rounded-lg bg-violet-300 dark:bg-violet-800 ml-1 hover:text-sky-500"><FontAwesomeIcon icon={faSave} /></button>}
       </div>
+    </form>
+  );
+}
+function AddStaffForm({ staff, setStaff }: { staff: { userID: string, role: "manager" | "writer" | "reader" }[], setStaff: Dispatch<SetStateAction<{ userID: string, role: "manager" | "writer" | "reader" }[]>> }) {
+  const [email, setEmail] = useState<string>("");
+  const [mode, setMode] = useState<"invite" | "force">("invite");
+  async function handleSubmit(e: SubmitEvent) {
+    e.preventDefault();
+  }
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-2 p-1 rounded-lg bg-slate-400/70 dark:bg-slate-900/70">
+      <h1 className="font-semibold text-lg"><FontAwesomeIcon icon={faUserPlus} /> Add Staff</h1>
+      
     </form>
   );
 }

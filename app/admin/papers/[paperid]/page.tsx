@@ -1,14 +1,12 @@
 import { BackButton, ItemNotFound, Loader, NoPermission } from "@/app/ui.module";
 import { auth } from "@/utils/auth";
 import { db } from "@/utils/db";
-import { faNewspaper, faUsers } from "@fortawesome/free-solid-svg-icons";
+import { faNewspaper } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Metadata } from "next";
 import { headers } from "next/headers";
 import { Suspense } from "react";
-import { EditStaffRole, PaperActions, RemoveStaff } from "./paper.module";
-import crypto from "crypto";
-import Link from "next/link";
+import { AdminStaffUI, PaperActions } from "./paper.module";
 
 export const metadata: Metadata = { title: "Paper | Global Admin" };
 export default function Page({ params }: { params: Promise<{ paperid: string }> }) {
@@ -40,40 +38,9 @@ async function PaperInfo({ params }: { params: Promise<{ paperid: string }> }) {
             <p>Staff: {paper.staff.filter((s) => s.role === "manager").length} Manager(s), {paper.staff.filter((s) => s.role === "writer").length} Writer(s), {paper.staff.filter((s) => s.role === "reader").length} Reader(s) - <b>({paper.staff.length} total)</b></p>
             <PaperActions paper={paper} />
           </div>
-          <div className="flex flex-col gap-2 bg-slate-300 dark:bg-slate-800 p-2 rounded-lg">
-            <div className="flex gap-2 mx-auto md:mx-0">
-              <h1 className="text-lg font-semibold"><FontAwesomeIcon icon={faUsers} /> Staff</h1>
-
-            </div>
-            {paper.staff.filter((s) => s.role === "manager").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} paper={paper} />)}
-            {paper.staff.filter((s) => s.role === "writer").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} paper={paper} />)}
-            {paper.staff.filter((s) => s.role === "reader").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} paper={paper} />)}
-            {paper.staff.length < 1 && <div>
-              <p>There are no staff on this paper! This likely means one of the following happened:</p>
-              <p>- All staff deleted their Newsroom accounts</p>
-              <p>- A Global Admin removed all staff from the paper</p>  
-            </div>}
-          </div>
+          <AdminStaffUI paper={paper} />
         </div>
       </div>
     </div>
   );
-}
-async function StaffCard({ userID, role, paper }: { userID: string, role: "manager" | "writer" | "reader", paper: { name: string, id: number, memberships: { id: string, name: string, image: string | null, email: string }[]; } }) {
-  const user = paper.memberships.find((user) => user.id === userID);
-  if (!user) return null;
-  const gravatarURL = `https://gravatar.com/avatar/${crypto.createHash("sha256").update(user.email.toLowerCase().trim()).digest("hex")}`;
-  return (
-    <div className="flex gap-2">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <Link href={`/admin/users/${user.id}`}><img src={user.image || gravatarURL} alt="Profile Picture" width={80} height={80} className="rounded-lg" referrerPolicy="no-referrer" /></Link>
-      <div className="flex flex-col">
-        <div className="flex gap-2">
-          <Link href={`/admin/users/${user.id}`} className="text-lg font-semibold underline hover:text-sky-500">{user.name}</Link>
-          <RemoveStaff paper={paper} user={user} role={role} />
-        </div>
-        <EditStaffRole paperID={paper.id} userID={user.id} curRole={role} />
-      </div>
-    </div>
-  )
 }
