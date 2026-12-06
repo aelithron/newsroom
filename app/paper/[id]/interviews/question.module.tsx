@@ -61,7 +61,7 @@ export default function CreateQuestions({ paperID, initQuestions, disableEdits }
       </div>)}
       {(!showDisabled ? allQuestions.filter((q) => q.enabled) : allQuestions).length < 1 && <div className="flex flex-col gap-1">
         <p>No questions yet!</p>
-        <p>Add one using the box above.</p>
+        {disableEdits ? <p>Ask a team member to add one on this page.</p> : <p>Add one using the box above, or ask another team member to.</p>}
         {(!showDisabled && allQuestions.length >= 1) && <p>Some of your questions are hidden, check &quot;Show Disabled&quot; to see them.</p>}
       </div>}
     </div>

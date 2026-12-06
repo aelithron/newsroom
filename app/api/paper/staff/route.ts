@@ -19,7 +19,7 @@ export async function PATCH(req: NextRequest) {
   if (!paper || !paper.staff.find((e) => e.userID === session.user.id)) return NextResponse.json({ error: "not_found", message: "Either that paper ID doesn't exist, or you don't have permission to access it." }, { status: 404 });
   if (paper.staff.find((e) => e.userID === session.user.id)!.role !== "manager") return NextResponse.json({ error: "no_permission", message: "You don't have permission on this paper to do this." }, { status: 403 });
   if (session.user.readOnly) return NextResponse.json({ error: "read_only", message: "Your account was made read-only by a global admin, and thus cannot do this." }, { status: 403 });
-  if (!paper.staff.find((i) => i.userID === (body.userID as string).trim())) return NextResponse.json({ error: "not_found_user", message: "That user ID doesn't exist or isn't staff on that paper." });
+  if (!paper.staff.find((i) => i.userID === (body.userID as string).trim())) return NextResponse.json({ error: "not_found_user", message: "That user ID doesn't exist or isn't staff on that paper." }, { status: 404 });
   const changes = { role: (body.role as string).trim().length >= 1 ? ((body.role as string).trim() as "manager" | "writer" | "reader") : undefined };
   if (Object.keys(changes).length < 1) return NextResponse.json({ success: true, message: "No valid changes were requested.", changeFlag: true });
   if (changes.role !== undefined && (changes.role !== "manager" && changes.role !== "writer" && changes.role !== "reader")) return NextResponse.json({ error: "invalid_role", message: "The role provided isn't reader, writer, or manager." }, { status: 400 });

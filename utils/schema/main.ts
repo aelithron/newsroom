@@ -21,7 +21,8 @@ export const inviteTable = pgTable("invites", {
   email: text().notNull(),
   status: inviteStatusEnum().notNull().default("pending"),
   role: roleEnum().notNull().default("reader"),
-  inviter: text().references(() => user.id, { onDelete: "set null" })
+  inviter: text().references(() => user.id, { onDelete: "set null" }),
+  adminSent: boolean("admin_sent").notNull().default(false)
 });
 
 export const interviewQuestionTable = pgTable("interview_questions", {
