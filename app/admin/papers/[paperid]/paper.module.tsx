@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Dispatch, SetStateAction, SubmitEvent, useState } from "react";
 import crypto from "crypto";
 import Link from "next/link";
+import { RoleParser } from "@/app/ui.module";
 
 export function PaperActions({ paper }: { paper: { id: number, name: string } }) {
   const router = useRouter();
@@ -36,8 +37,9 @@ export function PaperActions({ paper }: { paper: { id: number, name: string } })
   );
 }
 
-export function AdminStaffUI({ paper }: { paper: { id: number, name: string, staff: { userID: string, role: "manager" | "writer" | "reader" }[], memberships: { id: string, name: string, image: string | null, email: string }[] } }) {
+export function AdminStaffUI({ paper }: { paper: { id: number, name: string, staff: { userID: string, role: "manager" | "writer" | "reader" }[], memberships: { id: string, name: string, image: string | null, email: string }[], invites: { email: string, role: "manager" | "writer" | "reader" }[] } }) {
   const [allStaff, setAllStaff] = useState<{ userID: string, role: "manager" | "writer" | "reader" }[]>(paper.staff);
+  const [invites, setInvites] = useState<{ email: string, role: "manager" | "writer" | "reader" }[]>(paper.invites);
   const [addFormShown, setAddFormShown] = useState<boolean>(false);
   return (
     <div className="flex flex-col gap-2 bg-slate-300 dark:bg-slate-800 p-2 rounded-lg">
@@ -45,15 +47,21 @@ export function AdminStaffUI({ paper }: { paper: { id: number, name: string, sta
         <h1 className="text-lg font-semibold"><FontAwesomeIcon icon={faUsers} /> Staff</h1>
         <button onClick={() => setAddFormShown(!addFormShown)} className="bg-violet-300 dark:bg-violet-800 py-1 px-2 rounded-lg hover:text-sky-500"><FontAwesomeIcon icon={faUserPlus} /> Add Staff</button>
       </div>
-      {addFormShown && <AddStaffForm paperID={paper.id} staff={allStaff} setStaff={setAllStaff} setAddFormShown={setAddFormShown} />}
+      {addFormShown && <AddStaffForm paperID={paper.id} setAddFormShown={setAddFormShown} invites={invites} setInvites={setInvites} />}
       {allStaff.filter((s) => s.role === "manager").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} paper={paper} staff={allStaff} setStaff={setAllStaff} />)}
       {allStaff.filter((s) => s.role === "writer").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} paper={paper} staff={allStaff} setStaff={setAllStaff} />)}
       {allStaff.filter((s) => s.role === "reader").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} paper={paper} staff={allStaff} setStaff={setAllStaff} />)}
-      {allStaff.length < 1 && <div className="flex flex-col">
+      {allStaff.length < 1 && <div className="flex flex-col -mt-2">
         <p>There are no staff on this paper! This likely means one of the following happened:</p>
         <p>- All staff deleted their Newsroom accounts</p>
         <p>- A Global Admin removed all staff from the paper</p>
       </div>}
+      <h1 className="text-lg font-semibold text-center md:text-left"><FontAwesomeIcon icon={faEnvelope} /> Invites</h1>
+      {invites.map((invite) => <div key={invite.email} className="flex flex-col">
+        <p className="text-lg font-semibold">{invite.email}</p>
+        <RoleParser role={invite.role} />
+      </div>)}
+      {invites.length < 1 && <p className="-mt-2">There are no invites on this paper!</p>}
     </div>
   );
 }
@@ -137,7 +145,7 @@ function EditStaffRole({ paperID, userID, curRole, staff, setStaff }: { paperID:
     </form>
   );
 }
-function AddStaffForm({ paperID, staff, setStaff, setAddFormShown }: { paperID: number, staff: { userID: string, role: "manager" | "writer" | "reader" }[], setStaff: Dispatch<SetStateAction<{ userID: string, role: "manager" | "writer" | "reader" }[]>>, setAddFormShown: Dispatch<SetStateAction<boolean>> }) {
+function AddStaffForm({ paperID, setAddFormShown, invites, setInvites }: { paperID: number, setAddFormShown: Dispatch<SetStateAction<boolean>>, invites: { email: string, role: "manager" | "writer" | "reader" }[], setInvites: Dispatch<SetStateAction<{ email: string, role: "manager" | "writer" | "reader" }[]>> }) {
   const [email, setEmail] = useState<string>("");
   const [role, setRole] = useState<"manager" | "writer" | "reader" | "unselected">("unselected");
   const [mode, setMode] = useState<"invite" | "force">("invite");
@@ -156,18 +164,25 @@ function AddStaffForm({ paperID, staff, setStaff, setAddFormShown }: { paperID: 
       const res = await fetch("/api/admin/paper/staff", { method: "POST", body: JSON.stringify({ paperID, email: email.trim().toLowerCase(), role, mode }) });
       body = await res.json();
     } catch (e) {
-      console.error(`Error editing the user's role!\n${e}`);
-      alert(`Error editing the user's role: unknown (check browser console)`);
+      console.error(`Error ${mode === "force" ? "adding" : "inviting"} the user!\n${e}`);
+      alert(`Error ${mode === "force" ? "adding" : "inviting"} the user: unknown (check browser console)`);
       return;
     }
     if (body.error) {
-      alert(`Error editing the user's role: ${body.message} (${body.error})`)
+      alert(`Error ${mode === "force" ? "adding" : "inviting"} the user: ${body.message} (${body.error})`)
       return;
     }
-    setAddFormShown(false);
+    if (mode === "invite") {
+      const base = [...invites];
+      base.push({ email: email.trim().toLowerCase(), role });
+      setInvites(base);
+      setAddFormShown(false);
+      return;
+    }
+    window.location.reload();
   }
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-2 p-2 rounded-lg bg-slate-400/70 dark:bg-slate-900/70">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-2 p-2 rounded-lg bg-slate-400/70 dark:bg-slate-900/70 mb-2">
       <h1 className="font-semibold text-lg"><FontAwesomeIcon icon={faUserPlus} /> Add Staff</h1>
       <label className="font-semibold flex justify-between w-81 mx-auto md:mx-0"><p>Mode</p> <p className="text-red-400">*</p></label>
       <div className="flex gap-2">

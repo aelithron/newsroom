@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
     if (!user || user.users.length < 1) return NextResponse.json({ error: "not_found_user", message: "That user doesn't exist, and the mode was force. Check for this user again, or use the invite mode instead." }, { status: 404 });
     await db.insert(staffTable).values({ paperID: parseInt(body.paperID), userID: user.users[0].id, role: (body.role as string).trim() as "manager" | "writer" | "reader" });
     await db.delete(inviteTable).where(and(eq(inviteTable.paperID, parseInt(body.paperID)), eq(inviteTable.email, (body.email as string).trim().toLowerCase())));
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ userID: user.users[0].id });
   }
   if ((paper.invites.find((e) => e.email.trim().toLowerCase() === (body.email as string).trim().toLowerCase()) || { status: "nonexistent" }).status === "pending") return NextResponse.json({ error: "already_invited", message: "This user already has a pending invite to this paper! Tell them to accept it, or use the force mode instead." }, { status: 400 });
   await db.insert(inviteTable).values({ email: (body.email as string).trim().toLowerCase(), paperID: parseInt(body.paperID), inviter: session.user.id, adminSent: true, role: (body.role as string).trim().toLowerCase() as "reader" | "writer" | "manager", status: "pending" });
