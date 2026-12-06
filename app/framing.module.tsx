@@ -2,7 +2,7 @@ import Image from "next/image";
 import notByAI from "@/public/not-by-ai.svg";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGithub } from "@fortawesome/free-brands-svg-icons";
-import { faFileLines, faMicrophone, faNewspaper, faSignIn, faToolbox, faUserPlus, faUsers } from "@fortawesome/free-solid-svg-icons";
+import { faBriefcase, faFileLines, faMicrophone, faNewspaper, faSignIn, faToolbox, faUserPlus, faUsers } from "@fortawesome/free-solid-svg-icons";
 import Link from "next/link";
 import { Suspense } from "react";
 import { auth } from "@/utils/auth";
@@ -141,12 +141,13 @@ async function PaperLinks({ params }: { params: Promise<{ id: string }> }) {
   if (Number.isNaN(parseInt((await params).id))) return null;
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return null;
-  const user = await db.query.user.findFirst({ where: { id: session.user.id }, with: { papers: true } });
-  if (!user) return null;
+  const paper = await db.query.paperTable.findFirst({ where: { id: parseInt((await params).id) }, with: { staff: true } });
+  if (!paper) return null;
   return (
     <div className="flex gap-3 items-center justify-center md:justify-start">
       <Link href={`/paper/${(await params).id}/articles`} className="hover:text-sky-500"><FontAwesomeIcon icon={faFileLines} /> Articles</Link>
       <Link href={`/paper/${(await params).id}/interviews`} className="hover:text-sky-500"><FontAwesomeIcon icon={faMicrophone} /> Interviews</Link>
+      {((paper.staff.find(((s) => s.userID === session.user.id)) || { role: "" }).role === "manager") && <Link href={`/paper/${(await params).id}/management`} className="hidden lg:block hover:text-sky-500"><FontAwesomeIcon icon={faBriefcase} /> Management</Link>}
     </div>
   );
 }
