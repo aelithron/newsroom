@@ -1,13 +1,13 @@
 "use client";
 import { RoleParser } from "@/app/ui.module";
 import { authClient } from "@/utils/auth-client";
-import { faEnvelope, faHammer, faMagnifyingGlass, faNewspaper } from "@fortawesome/free-solid-svg-icons";
+import { faCheck, faEnvelope, faHammer, faMagnifyingGlass, faNewspaper, faPencil, faSave, faX } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SubmitEvent, useState } from "react";
 
-type UserInfo = { id: string, name: string, email: string, image: string | null, role: string | null, banned: boolean | null, banReason: string | null, banExpires: Date | null }
+type UserInfo = { id: string, name: string, email: string, emailVerified: boolean, readOnly: boolean | null, image: string | null, role: string | null, banned: boolean | null, banReason: string | null, banExpires: Date | null }
 export function UserActions({ user }: { user: UserInfo }) {
   const router = useRouter();
   const [dialog, setDialog] = useState<"ban" | null>(null);
@@ -26,6 +26,10 @@ export function UserActions({ user }: { user: UserInfo }) {
   }
   async function handleBanButton() {
     if (!user.banned) {
+      if (dialog === "ban") {
+        setDialog(null);
+        return;
+      }
       setDialog("ban");
       return;
     }
@@ -78,6 +82,68 @@ function BanDialog({ user }: { user: UserInfo }) {
   );
 }
 
+export function UserEditor({ user }: { user: UserInfo }) {
+  const [name, setName] = useState<string>(user.name);
+  const [email, setEmail] = useState<string>(user.email);
+  const [emailVerified, setEmailVerified] = useState<boolean>(user.emailVerified);
+  const [role, setRole] = useState<string>(user.role !== null ? user.role : "user");
+  const [readOnly, setReadOnly] = useState<boolean>(user.readOnly !== null ? user.readOnly : false);
+  async function handleSubmit(e: SubmitEvent) {
+    e.preventDefault();
+    if (!name || name.trim().length < 1) {
+      alert("Please enter the user's name!");
+      return;
+    }
+    if (!email || email.trim().length < 1) {
+      alert("Please enter the user's email!");
+      return;
+    }
+    if (readOnly && role === "admin") {
+      alert("Global Admins cannot be made read-only!");
+      return;
+    }
+    if (user.role !== "admin" && role === "admin") {
+      const check = confirm(`You are about to promote ${user.name} from User to Global Admin. *THIS IS A MAJOR DECISION!*\n\nThis user will be able to manage this Newsroom instance in its entirety (including ALL users and papers), with all of the powers you have.\nMake sure you trust them 100% before doing this.`);
+      if (!check) return;
+    }
+    if (user.role === "admin" && role !== "admin") {
+      const check = confirm(`You are about to demote ${user.name} from Global Admin to User. *THIS IS A MAJOR DECISION!*\n\nThey will lose all of their administrative powers immediately, and will not regain them unless re-promoted by a Global Admin.`);
+      if (!check) return;
+    }
+    await authClient.admin.updateUser({ userId: user.id, data: { name: (name.trim() !== user.name.trim() ? name.trim() : undefined), email: (email.trim().toLowerCase() !== user.email.trim().toLowerCase() ? email.trim().toLowerCase() : undefined), role: (role.trim() !== (user.role || "user").trim() ? role.trim() : undefined), emailVerified: (emailVerified !== user.emailVerified ? emailVerified : undefined), readOnly: (readOnly !== user.readOnly ? readOnly : undefined) } });
+    window.location.reload();
+  }
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-2 bg-slate-300 dark:bg-slate-800 p-2 rounded-lg mt-2">
+      <h1 className="text-xl font-semibold"><FontAwesomeIcon icon={faPencil} /> Edit User</h1>
+      <div className="flex flex-col gap-1 mx-auto md:mx-0">
+        <label className="font-semibold flex justify-between w-75"><p>Name</p> <p className="text-red-400">*</p></label>
+        <input className="bg-slate-400 dark:bg-slate-900 w-75 p-1 rounded-lg" value={name} onChange={(e) => setName(e.target.value)} />
+      </div>
+      <div className="flex flex-col gap-1 mx-auto md:mx-0">
+        <label className="font-semibold flex justify-between w-75"><p>Email</p> <p className="text-red-400">*</p></label>
+        <input className="bg-slate-400 dark:bg-slate-900 w-75 p-1 rounded-lg" value={email} onChange={(e) => setEmail(e.target.value)} />
+      </div>
+      <div className="flex flex-col gap-1 mx-auto md:mx-0">
+        <label className="font-semibold flex justify-between w-75"><p>Role</p> <p className="text-red-400">*</p></label>
+        <select className="bg-slate-400 dark:bg-slate-900 w-75 p-1 rounded-lg" value={role} onChange={(e) => setRole(e.target.value)}>
+          <option value="user">User</option>
+          <option value="admin">Global Admin</option>
+        </select>
+      </div>
+      <div className="flex gap-1 mx-auto md:mx-0">
+        <label className="font-semibold mr-1">Email Verified?</label>
+        <input type="checkbox" checked={emailVerified} onChange={(e) => setEmailVerified(e.target.checked)} />
+      </div>
+      <div className="flex gap-1 mx-auto md:mx-0">
+        <label className="font-semibold mr-1">Read-only?</label>
+        <input type="checkbox" checked={readOnly} onChange={(e) => setReadOnly(e.target.checked)} />
+      </div>
+      <button type="submit" className="bg-violet-300 dark:bg-violet-800 px-2 py-1 rounded-lg w-fit mx-auto md:mx-0 hover:text-sky-500"><FontAwesomeIcon icon={faSave} /> Save</button>
+    </form>
+  );
+}
+
 export function UserPapersList({ origPapers, origInvites, origStaff, invitedPapers }: { origPapers: { name: string, id: number }[], origInvites: { id: number, role: "reader" | "writer" | "manager", paperID: number, status: "pending" | "declined" | "accepted", inviter: string | null, adminSent: boolean }[], origStaff: { role: "manager" | "writer" | "reader", paperID: number }[], invitedPapers: { name: string, id: number }[] }) {
   const [papers, setPapers] = useState<{ name: string, id: number }[]>(origPapers);
   const [staff, setStaff] = useState<{ paperID: number, role: "manager" | "writer" | "reader" }[]>(origStaff);
@@ -108,23 +174,25 @@ export function UserPapersList({ origPapers, origInvites, origStaff, invitedPape
     setInvites(baseInv);
   }
   return (
-    <div className="flex flex-col gap-2 bg-slate-300 dark:bg-slate-800 p-2 rounded-lg">
+    <div className="flex flex-col gap-1 bg-slate-300 dark:bg-slate-800 p-2 rounded-lg h-fit">
       <h2 className="text-xl font-semibold"><FontAwesomeIcon icon={faNewspaper} /> Papers</h2>
       {papers.map((paper) => <Link href={`/admin/papers/${paper.id}`} key={paper.id} className="flex flex-col">
         <h2 className="text-lg font-semibold hover:text-sky-500"><FontAwesomeIcon icon={faNewspaper} /> <u>{paper.name}</u></h2>
         <RoleParser role={(staff.find((s) => s.paperID === paper.id) || { role: "reader" }).role} />
       </Link>)}
-      {papers.length < 1 && <p className="text-center md:text-start -mt-2">This user is not a member of any papers!</p>}
-      <h2 className="text-xl font-semibold mt-1"><FontAwesomeIcon icon={faEnvelope} /> Invites</h2>
-      {invites.filter((i) => i.status === "pending").map((invite) => <Link href={`/admin/papers/${invite.paperID}`} key={invite.id} className="flex flex-col">
-        <h2 className="text-lg font-semibold hover:text-sky-500"><FontAwesomeIcon icon={faNewspaper} /> <u>{(invitedPapers.find((p) => p.id === invite.paperID) || { name: "Unknown Paper" }).name}</u></h2>
-        <RoleParser role={invite.role} />
-        <div className="flex gap-2">
-          <button type="button" onClick={() => decideInvite(invite.id, true)} className="">Accept</button>
-          <button type="button" onClick={() => decideInvite(invite.id, false)} className="">Decline</button>
+      {papers.length < 1 && <p className="text-center md:text-start">This user is not a member of any papers!</p>}
+      <h2 className="text-xl font-semibold -mb-1"><FontAwesomeIcon icon={faEnvelope} /> Invites</h2>
+      {invites.filter((i) => i.status === "pending").map((invite) => <div key={invite.id} className="flex flex-col">
+        <Link href={`/admin/papers/${invite.paperID}`} className="flex flex-col">
+          <h2 className="text-lg font-semibold hover:text-sky-500"><FontAwesomeIcon icon={faNewspaper} /> <u>{(invitedPapers.find((p) => p.id === invite.paperID) || { name: "Unknown Paper" }).name}</u></h2>
+          <RoleParser role={invite.role} />
+        </Link>
+        <div className="flex gap-2 mt-1">
+          <button type="button" onClick={() => decideInvite(invite.id, true)} className="py-1 px-2 rounded-lg bg-green-300 dark:bg-green-600 hover:text-sky-500"><FontAwesomeIcon icon={faCheck} /> Accept</button>
+          <button type="button" onClick={() => decideInvite(invite.id, false)} className="py-1 px-2 rounded-lg bg-red-300 dark:bg-red-600 hover:text-sky-500"><FontAwesomeIcon icon={faX} /> Decline</button>
         </div>
-      </Link>)}
-      {invites.filter((i) => i.status === "pending").length < 1 && <p className="text-center md:text-start -mt-2">This user has no pending invites!</p>}
+      </div>)}
+      {invites.filter((i) => i.status === "pending").length < 1 && <p className="text-center md:text-start">This user has no pending invites!</p>}
     </div>
   );
 }
