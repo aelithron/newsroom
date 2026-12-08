@@ -78,20 +78,24 @@ function BanDialog({ user }: { user: UserInfo }) {
   );
 }
 
-export function UserPapersList({ origPapers, origInvites }: { origPapers: { name: string, id: number }[], origInvites: { id: number, role: "reader" | "writer" | "manager", paperID: number, status: "pending" | "declined" | "accepted", inviter: string | null, adminSent: boolean }[] }) {
+export function UserPapersList({ origPapers, origInvites, origStaff, invitedPapers }: { origPapers: { name: string, id: number }[], origInvites: { id: number, role: "reader" | "writer" | "manager", paperID: number, status: "pending" | "declined" | "accepted", inviter: string | null, adminSent: boolean }[], origStaff: { role: "manager" | "writer" | "reader", paperID: number }[], invitedPapers: { name: string, id: number }[] }) {
   const [papers, setPapers] = useState<{ name: string, id: number }[]>(origPapers);
+  const [staff, setStaff] = useState<{ paperID: number, role: "manager" | "writer" | "reader" }[]>(origStaff);
   const [invites, setInvites] = useState<{ id: number, role: "reader" | "writer" | "manager", paperID: number, status: "pending" | "declined" | "accepted", inviter: string | null, adminSent: boolean }[]>(origInvites);
   return (
     <div className="flex flex-col gap-2 bg-slate-300 dark:bg-slate-800 p-2 rounded-lg">
       <h2 className="text-xl font-semibold"><FontAwesomeIcon icon={faNewspaper} /> Papers</h2>
-      {papers.map((paper) => <div key={paper.id} className="flex flex-col">
-        <Link href={`/admin/papers/${paper.id}`} className="text-lg font-semibold hover:text-sky-500"><FontAwesomeIcon icon={faNewspaper} /> <u>{paper.name}</u></Link>
-      </div>)}
+      {papers.map((paper) => <Link href={`/admin/papers/${paper.id}`} key={paper.id} className="flex flex-col">
+        <h2 className="text-lg font-semibold hover:text-sky-500"><FontAwesomeIcon icon={faNewspaper} /> <u>{paper.name}</u></h2>
+        <RoleParser role={(staff.find((s) => s.paperID === paper.id) || { role: "reader" }).role} />
+      </Link>)}
+      {papers.length < 1 && <p className="text-center md:text-start -mt-2">This user is not a member of any papers!</p>}
       <h2 className="text-xl font-semibold mt-1"><FontAwesomeIcon icon={faEnvelope} /> Invites</h2>
-      {invites.map((invite) => <Link href={`/admin/papers/${invite.paperID}`} key={invite.id} className="flex flex-col">
-        <h2 className="text-lg font-semibold hover:text-sky-500"><FontAwesomeIcon icon={faNewspaper} /> <u>{invite.paperID}</u></h2>
+      {invites.filter((i) => i.status === "pending").map((invite) => <Link href={`/admin/papers/${invite.paperID}`} key={invite.id} className="flex flex-col">
+        <h2 className="text-lg font-semibold hover:text-sky-500"><FontAwesomeIcon icon={faNewspaper} /> <u>{(invitedPapers.find((p) => p.id === invite.paperID) || { name: "Unknown Paper" }).name}</u></h2>
         <RoleParser role={invite.role} />
       </Link>)}
+      {invites.filter((i) => i.status === "pending").length < 1 && <p className="text-center md:text-start -mt-2">This user has no pending invites!</p>}
     </div>
   );
 }

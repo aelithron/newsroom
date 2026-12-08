@@ -42,26 +42,28 @@ export function AdminStaffUI({ paper, adminID }: { paper: { id: number, name: st
   const [invites, setInvites] = useState<{ email: string, id: number, role: "reader" | "writer" | "manager", paperID: number, status: "pending" | "declined" | "accepted", inviter: string | null, adminSent: boolean }[]>(paper.invites);
   const [addFormShown, setAddFormShown] = useState<boolean>(false);
   return (
-    <div className="flex flex-col gap-2 bg-slate-300 dark:bg-slate-800 p-2 rounded-lg">
+    <div className="flex flex-col gap-1 bg-slate-300 dark:bg-slate-800 p-2 rounded-lg">
       <div className="flex gap-2 mx-auto md:mx-0">
         <h1 className="text-lg font-semibold"><FontAwesomeIcon icon={faUsers} /> Staff</h1>
         <button onClick={() => setAddFormShown(!addFormShown)} className="bg-violet-300 dark:bg-violet-800 py-1 px-2 rounded-lg hover:text-sky-500"><FontAwesomeIcon icon={faUserPlus} /> Add Staff</button>
       </div>
       {addFormShown && <AddStaffForm paperID={paper.id} setAddFormShown={setAddFormShown} invites={invites} setInvites={setInvites} adminID={adminID} />}
-      {allStaff.filter((s) => s.role === "manager").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} paper={paper} staff={allStaff} setStaff={setAllStaff} />)}
-      {allStaff.filter((s) => s.role === "writer").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} paper={paper} staff={allStaff} setStaff={setAllStaff} />)}
-      {allStaff.filter((s) => s.role === "reader").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} paper={paper} staff={allStaff} setStaff={setAllStaff} />)}
-      {allStaff.length < 1 && <div className="flex flex-col -mt-2">
+      <div className="flex flex-col my-1 gap-2">
+        {allStaff.filter((s) => s.role === "manager").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} paper={paper} staff={allStaff} setStaff={setAllStaff} />)}
+        {allStaff.filter((s) => s.role === "writer").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} paper={paper} staff={allStaff} setStaff={setAllStaff} />)}
+        {allStaff.filter((s) => s.role === "reader").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} paper={paper} staff={allStaff} setStaff={setAllStaff} />)}
+      </div>
+      {allStaff.length < 1 && <div className="flex flex-col -mt-3">
         <p>There are no staff on this paper! This likely means one of the following happened:</p>
         <p>- All staff deleted their Newsroom accounts</p>
         <p>- A Global Admin removed all staff from the paper</p>
       </div>}
       <h1 className="text-lg font-semibold text-center md:text-left"><FontAwesomeIcon icon={faEnvelope} /> Invites</h1>
-      {invites.map((invite) => <div key={invite.email} className="flex flex-col">
+      {invites.filter((i) => i.status === "pending").map((invite) => <div key={invite.email} className="flex flex-col -mt-1">
         <p className="text-lg font-semibold">{invite.email}</p>
         <RoleParser role={invite.role} />
       </div>)}
-      {invites.length < 1 && <p className="-mt-2">There are no invites on this paper!</p>}
+      {invites.filter((i) => i.status === "pending").length < 1 && <p className="-mt-1">There are no invites on this paper!</p>}
     </div>
   );
 }

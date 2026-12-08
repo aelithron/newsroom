@@ -21,7 +21,7 @@ export default function Page() {
 async function Papers() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session || session.user.role !== "admin") return (<NoPermission backLink="/" />);
-  const papers = await db.query.paperTable.findMany({ with: { staff: true } });
+  const papers = await db.query.paperTable.findMany({ with: { staff: true, invites: true } });
   return (
     <div className="flex flex-col gap-2">
       <BackButton link="/admin" className="mb-2" />
@@ -33,7 +33,7 @@ async function Papers() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-1">
         {papers.sort((a, b) => { return a.id - b.id }).map((paper) => <Link href={`/admin/papers/${paper.id}`} key={paper.id} className="flex flex-col gap-1 bg-slate-300 dark:bg-slate-800 rounded-lg p-2">
           <h1 className="text-lg font-semibold hover:text-sky-500"><FontAwesomeIcon icon={faNewspaper} /> <u>{paper.name}</u></h1>
-          <p>Staff Count: {paper.staff.length}</p>
+          <p>Staff Count: {paper.staff.length} (+ {paper.invites.filter((i) => i.status === "pending").length} {paper.invites.filter((i) => i.status === "pending").length === 1 ? "invite" : "invites"})</p>
         </Link>)}
       </div>
     </div>

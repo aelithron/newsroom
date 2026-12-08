@@ -22,7 +22,7 @@ export default function Page({ params }: { params: Promise<{ userid: string }> }
 async function UserInfo({ params }: { params: Promise<{ userid: string }> }) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session || session.user.role !== "admin") return (<NoPermission backLink="/" />);
-  const user = await db.query.user.findFirst({ where: { id: (await params).userid.trim() }, with: { papers: true, invites: true, invitedPapers: true, invitingUsers: true } });
+  const user = await db.query.user.findFirst({ where: { id: (await params).userid.trim() }, with: { papers: true, staff: true, invites: true, invitedPapers: true, invitingUsers: true } });
   if (!user) return (<ItemNotFound item="User" backLink="/admin/users" />);
   const gravatarURL = `https://gravatar.com/avatar/${crypto.createHash("sha256").update(user.email.toLowerCase().trim()).digest("hex")}`;
   return (
@@ -52,7 +52,7 @@ async function UserInfo({ params }: { params: Promise<{ userid: string }> }) {
           </div>}
           <UserActions user={user} />
         </div>
-        <UserPapersList origPapers={user.papers} origInvites={user.invites} />
+        <UserPapersList origPapers={user.papers} origStaff={user.staff} origInvites={user.invites} invitedPapers={user.invitedPapers} />
       </div>
     </div>
   );
