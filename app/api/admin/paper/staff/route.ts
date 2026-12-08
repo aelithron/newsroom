@@ -29,8 +29,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ userID: user.users[0].id });
   }
   if ((paper.invites.find((e) => e.email.trim().toLowerCase() === (body.email as string).trim().toLowerCase()) || { status: "nonexistent" }).status === "pending") return NextResponse.json({ error: "already_invited", message: "This user already has a pending invite to this paper! Tell them to accept it, or use the force mode instead." }, { status: 400 });
-  await db.insert(inviteTable).values({ email: (body.email as string).trim().toLowerCase(), paperID: parseInt(body.paperID), inviter: session.user.id, adminSent: true, role: (body.role as string).trim().toLowerCase() as "reader" | "writer" | "manager", status: "pending" });
-  return NextResponse.json({ success: true });
+  const invite = await db.insert(inviteTable).values({ email: (body.email as string).trim().toLowerCase(), paperID: parseInt(body.paperID), inviter: session.user.id, adminSent: true, role: (body.role as string).trim().toLowerCase() as "reader" | "writer" | "manager", status: "pending" }).returning({ inviteID: inviteTable.id });
+  return NextResponse.json({ inviteID: invite[0].inviteID });
 }
 
 export async function PATCH(req: NextRequest) {

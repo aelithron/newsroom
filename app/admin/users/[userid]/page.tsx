@@ -7,7 +7,7 @@ import { Metadata } from "next";
 import { headers } from "next/headers";
 import { Suspense } from "react";
 import crypto from "crypto";
-import UserActions, { ClientTime } from "./user.module";
+import { UserActions, ClientTime, UserPapersList } from "./user.module";
 
 export const metadata: Metadata = { title: "User | Global Admin" };
 export default function Page({ params }: { params: Promise<{ userid: string }> }) {
@@ -52,6 +52,7 @@ async function UserInfo({ params }: { params: Promise<{ userid: string }> }) {
           </div>}
           <UserActions user={user} />
         </div>
+        <UserPapersList origPapers={user.papers} origInvites={user.invites} />
       </div>
     </div>
   );

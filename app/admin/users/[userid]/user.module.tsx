@@ -1,12 +1,14 @@
 "use client";
+import { RoleParser } from "@/app/ui.module";
 import { authClient } from "@/utils/auth-client";
-import { faHammer, faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
+import { faEnvelope, faHammer, faMagnifyingGlass, faNewspaper } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SubmitEvent, useState } from "react";
 
 type UserInfo = { id: string, name: string, email: string, image: string | null, role: string | null, banned: boolean | null, banReason: string | null, banExpires: Date | null }
-export default function UserActions({ user }: { user: UserInfo }) {
+export function UserActions({ user }: { user: UserInfo }) {
   const router = useRouter();
   const [dialog, setDialog] = useState<"ban" | null>(null);
   async function startImpersonating() {
@@ -75,6 +77,25 @@ function BanDialog({ user }: { user: UserInfo }) {
     </form>
   );
 }
+
+export function UserPapersList({ origPapers, origInvites }: { origPapers: { name: string, id: number }[], origInvites: { id: number, role: "reader" | "writer" | "manager", paperID: number, status: "pending" | "declined" | "accepted", inviter: string | null, adminSent: boolean }[] }) {
+  const [papers, setPapers] = useState<{ name: string, id: number }[]>(origPapers);
+  const [invites, setInvites] = useState<{ id: number, role: "reader" | "writer" | "manager", paperID: number, status: "pending" | "declined" | "accepted", inviter: string | null, adminSent: boolean }[]>(origInvites);
+  return (
+    <div className="flex flex-col gap-2 bg-slate-300 dark:bg-slate-800 p-2 rounded-lg">
+      <h2 className="text-xl font-semibold"><FontAwesomeIcon icon={faNewspaper} /> Papers</h2>
+      {papers.map((paper) => <div key={paper.id} className="flex flex-col">
+        <Link href={`/admin/papers/${paper.id}`} className="text-lg font-semibold hover:text-sky-500"><FontAwesomeIcon icon={faNewspaper} /> <u>{paper.name}</u></Link>
+      </div>)}
+      <h2 className="text-xl font-semibold mt-1"><FontAwesomeIcon icon={faEnvelope} /> Invites</h2>
+      {invites.map((invite) => <Link href={`/admin/papers/${invite.paperID}`} key={invite.id} className="flex flex-col">
+        <h2 className="text-lg font-semibold hover:text-sky-500"><FontAwesomeIcon icon={faNewspaper} /> <u>{invite.paperID}</u></h2>
+        <RoleParser role={invite.role} />
+      </Link>)}
+    </div>
+  );
+}
+
 export function ClientTime({ date }: { date: Date }) {
   const formattedDate = new Date(date).toLocaleString(undefined, { year: '2-digit', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
   return (<>{formattedDate}</>);

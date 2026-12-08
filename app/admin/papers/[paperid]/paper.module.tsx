@@ -37,9 +37,9 @@ export function PaperActions({ paper }: { paper: { id: number, name: string } })
   );
 }
 
-export function AdminStaffUI({ paper }: { paper: { id: number, name: string, staff: { userID: string, role: "manager" | "writer" | "reader" }[], memberships: { id: string, name: string, image: string | null, email: string }[], invites: { email: string, role: "manager" | "writer" | "reader" }[] } }) {
+export function AdminStaffUI({ paper, adminID }: { paper: { id: number, name: string, staff: { userID: string, role: "manager" | "writer" | "reader" }[], memberships: { id: string, name: string, image: string | null, email: string }[], invites: { email: string, id: number, role: "reader" | "writer" | "manager", paperID: number, status: "pending" | "declined" | "accepted", inviter: string | null, adminSent: boolean }[] }, adminID: string }) {
   const [allStaff, setAllStaff] = useState<{ userID: string, role: "manager" | "writer" | "reader" }[]>(paper.staff);
-  const [invites, setInvites] = useState<{ email: string, role: "manager" | "writer" | "reader" }[]>(paper.invites);
+  const [invites, setInvites] = useState<{ email: string, id: number, role: "reader" | "writer" | "manager", paperID: number, status: "pending" | "declined" | "accepted", inviter: string | null, adminSent: boolean }[]>(paper.invites);
   const [addFormShown, setAddFormShown] = useState<boolean>(false);
   return (
     <div className="flex flex-col gap-2 bg-slate-300 dark:bg-slate-800 p-2 rounded-lg">
@@ -47,7 +47,7 @@ export function AdminStaffUI({ paper }: { paper: { id: number, name: string, sta
         <h1 className="text-lg font-semibold"><FontAwesomeIcon icon={faUsers} /> Staff</h1>
         <button onClick={() => setAddFormShown(!addFormShown)} className="bg-violet-300 dark:bg-violet-800 py-1 px-2 rounded-lg hover:text-sky-500"><FontAwesomeIcon icon={faUserPlus} /> Add Staff</button>
       </div>
-      {addFormShown && <AddStaffForm paperID={paper.id} setAddFormShown={setAddFormShown} invites={invites} setInvites={setInvites} />}
+      {addFormShown && <AddStaffForm paperID={paper.id} setAddFormShown={setAddFormShown} invites={invites} setInvites={setInvites} adminID={adminID} />}
       {allStaff.filter((s) => s.role === "manager").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} paper={paper} staff={allStaff} setStaff={setAllStaff} />)}
       {allStaff.filter((s) => s.role === "writer").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} paper={paper} staff={allStaff} setStaff={setAllStaff} />)}
       {allStaff.filter((s) => s.role === "reader").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} paper={paper} staff={allStaff} setStaff={setAllStaff} />)}
@@ -145,7 +145,7 @@ function EditStaffRole({ paperID, userID, curRole, staff, setStaff }: { paperID:
     </form>
   );
 }
-function AddStaffForm({ paperID, setAddFormShown, invites, setInvites }: { paperID: number, setAddFormShown: Dispatch<SetStateAction<boolean>>, invites: { email: string, role: "manager" | "writer" | "reader" }[], setInvites: Dispatch<SetStateAction<{ email: string, role: "manager" | "writer" | "reader" }[]>> }) {
+function AddStaffForm({ paperID, setAddFormShown, invites, setInvites, adminID }: { paperID: number, setAddFormShown: Dispatch<SetStateAction<boolean>>, invites: { email: string, id: number, role: "reader" | "writer" | "manager", paperID: number, status: "pending" | "declined" | "accepted", inviter: string | null, adminSent: boolean }[], setInvites: Dispatch<SetStateAction<{ email: string, id: number, role: "reader" | "writer" | "manager", paperID: number, status: "pending" | "declined" | "accepted", inviter: string | null, adminSent: boolean }[]>>, adminID: string }) {
   const [email, setEmail] = useState<string>("");
   const [role, setRole] = useState<"manager" | "writer" | "reader" | "unselected">("unselected");
   const [mode, setMode] = useState<"invite" | "force">("invite");
@@ -174,7 +174,7 @@ function AddStaffForm({ paperID, setAddFormShown, invites, setInvites }: { paper
     }
     if (mode === "invite") {
       const base = [...invites];
-      base.push({ email: email.trim().toLowerCase(), role });
+      base.push({ id: parseInt(body.inviteID), email: email.trim().toLowerCase(), role, status: "pending", adminSent: true, inviter: adminID, paperID });
       setInvites(base);
       setAddFormShown(false);
       return;

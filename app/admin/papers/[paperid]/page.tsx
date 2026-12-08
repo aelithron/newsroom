@@ -38,7 +38,7 @@ async function PaperInfo({ params }: { params: Promise<{ paperid: string }> }) {
             <p>Staff: {paper.staff.filter((s) => s.role === "manager").length} Manager(s), {paper.staff.filter((s) => s.role === "writer").length} Writer(s), {paper.staff.filter((s) => s.role === "reader").length} Reader(s) - <b>({paper.staff.length} total)</b></p>
             <PaperActions paper={paper} />
           </div>
-          <AdminStaffUI paper={paper} />
+          <AdminStaffUI paper={paper} adminID={session.user.id} />
         </div>
       </div>
     </div>
