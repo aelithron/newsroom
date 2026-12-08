@@ -115,7 +115,7 @@ export function UserEditor({ user }: { user: UserInfo }) {
   }
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-2 bg-slate-300 dark:bg-slate-800 p-2 rounded-lg mt-2">
-      <h1 className="text-xl font-semibold"><FontAwesomeIcon icon={faPencil} /> Edit User</h1>
+      <h1 className="text-xl font-semibold text-center md:text-start"><FontAwesomeIcon icon={faPencil} /> Edit User</h1>
       <div className="flex flex-col gap-1 mx-auto md:mx-0">
         <label className="font-semibold flex justify-between w-75"><p>Name</p> <p className="text-red-400">*</p></label>
         <input className="bg-slate-400 dark:bg-slate-900 w-75 p-1 rounded-lg" value={name} onChange={(e) => setName(e.target.value)} />
@@ -125,7 +125,7 @@ export function UserEditor({ user }: { user: UserInfo }) {
         <input className="bg-slate-400 dark:bg-slate-900 w-75 p-1 rounded-lg" value={email} onChange={(e) => setEmail(e.target.value)} />
       </div>
       <div className="flex flex-col gap-1 mx-auto md:mx-0">
-        <label className="font-semibold flex justify-between w-75"><p>Role</p> <p className="text-red-400">*</p></label>
+        <label className="font-semibold flex justify-between w-75"><p>Instance Role</p> <p className="text-red-400">*</p></label>
         <select className="bg-slate-400 dark:bg-slate-900 w-75 p-1 rounded-lg" value={role} onChange={(e) => setRole(e.target.value)}>
           <option value="user">User</option>
           <option value="admin">Global Admin</option>
@@ -136,7 +136,7 @@ export function UserEditor({ user }: { user: UserInfo }) {
         <input type="checkbox" checked={emailVerified} onChange={(e) => setEmailVerified(e.target.checked)} />
       </div>
       <div className="flex gap-1 mx-auto md:mx-0">
-        <label className="font-semibold mr-1">Read-only?</label>
+        <label className="font-semibold mr-1">Read-Only?</label>
         <input type="checkbox" checked={readOnly} onChange={(e) => setReadOnly(e.target.checked)} />
       </div>
       <button type="submit" className="bg-violet-300 dark:bg-violet-800 px-2 py-1 rounded-lg w-fit mx-auto md:mx-0 hover:text-sky-500"><FontAwesomeIcon icon={faSave} /> Save</button>
@@ -175,13 +175,13 @@ export function UserPapersList({ origPapers, origInvites, origStaff, invitedPape
   }
   return (
     <div className="flex flex-col gap-1 bg-slate-300 dark:bg-slate-800 p-2 rounded-lg h-fit">
-      <h2 className="text-xl font-semibold"><FontAwesomeIcon icon={faNewspaper} /> Papers</h2>
+      <h2 className="text-xl font-semibold text-center md:text-start"><FontAwesomeIcon icon={faNewspaper} /> Papers</h2>
       {papers.map((paper) => <Link href={`/admin/papers/${paper.id}`} key={paper.id} className="flex flex-col">
         <h2 className="text-lg font-semibold hover:text-sky-500"><FontAwesomeIcon icon={faNewspaper} /> <u>{paper.name}</u></h2>
         <RoleParser role={(staff.find((s) => s.paperID === paper.id) || { role: "reader" }).role} />
       </Link>)}
       {papers.length < 1 && <p className="text-center md:text-start">This user is not a member of any papers!</p>}
-      <h2 className="text-xl font-semibold -mb-1"><FontAwesomeIcon icon={faEnvelope} /> Invites</h2>
+      <h2 className="text-xl font-semibold -mb-1 text-center md:text-start"><FontAwesomeIcon icon={faEnvelope} /> Invites</h2>
       {invites.filter((i) => i.status === "pending").map((invite) => <div key={invite.id} className="flex flex-col">
         <Link href={`/admin/papers/${invite.paperID}`} className="flex flex-col">
           <h2 className="text-lg font-semibold hover:text-sky-500"><FontAwesomeIcon icon={faNewspaper} /> <u>{(invitedPapers.find((p) => p.id === invite.paperID) || { name: "Unknown Paper" }).name}</u></h2>

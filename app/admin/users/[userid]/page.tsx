@@ -1,7 +1,7 @@
 import { BackButton, ItemNotFound, Loader, NoPermission } from "@/app/ui.module";
 import { auth } from "@/utils/auth";
 import { db } from "@/utils/db";
-import { faBan, faCheck, faUser, faX } from "@fortawesome/free-solid-svg-icons";
+import { faBan, faCheck, faLock, faUser, faX } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Metadata } from "next";
 import { headers } from "next/headers";
@@ -45,10 +45,15 @@ async function UserInfo({ params }: { params: Promise<{ userid: string }> }) {
             </div>
           </div>
           {user.banned && <div className="flex flex-col gap-0.5 bg-slate-300 dark:bg-slate-800 p-2">
-            <h2 className="text-xl font-semibold"><FontAwesomeIcon icon={faBan} className="text-red-500" /> Banned</h2>
+            <h2 className="text-xl font-semibold text-center md:text-start"><FontAwesomeIcon icon={faBan} className="text-red-500" /> Banned</h2>
             <p>This user is banned from Newsroom.</p>
             <p>Reason: {user.banReason || "Unspecified"}</p>
             <p>Expiry: {user.banExpires ? <ClientTime date={user.banExpires} /> : "Never"}</p>
+          </div>}
+          {user.readOnly && <div className="flex flex-col gap-0.5 bg-slate-300 dark:bg-slate-800 p-2">
+            <h2 className="text-xl font-semibold text-center md:text-start"><FontAwesomeIcon icon={faLock} className="text-amber-500" /> Read-Only</h2>
+            <p>This user&apos;s Newsroom account is marked as read-only.</p>
+            <p>This means they cannot make any changes or create anything, but can see things normally.</p>
           </div>}
           <UserActions user={user} />
           <UserEditor user={user} />
