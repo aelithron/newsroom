@@ -82,6 +82,31 @@ export function UserPapersList({ origPapers, origInvites, origStaff, invitedPape
   const [papers, setPapers] = useState<{ name: string, id: number }[]>(origPapers);
   const [staff, setStaff] = useState<{ paperID: number, role: "manager" | "writer" | "reader" }[]>(origStaff);
   const [invites, setInvites] = useState<{ id: number, role: "reader" | "writer" | "manager", paperID: number, status: "pending" | "declined" | "accepted", inviter: string | null, adminSent: boolean }[]>(origInvites);
+  async function decideInvite(id: number, status: boolean) {
+    let body;
+    try {
+      const res = await fetch("/api/admin/invites", { method: "PUT", body: JSON.stringify({ inviteID: id, accepted: status }) });
+      body = await res.json();
+    } catch (e) {
+      console.error(`Error ${status ? "accepting" : "declining"} invite!\n${e}`);
+      alert(`Error ${status ? "accepting" : "declining"} invite: unknown (check browser console)`);
+      return;
+    }
+    if (body.error) {
+      alert(`Error ${status ? "accepting" : "declining"} invite: ${body.message} (${body.error})`)
+      return;
+    }
+    if (status) {
+      const base = [...papers];
+      base.push({ id: invites.find((i) => i.id)!.paperID, name: (invitedPapers.find((p) => p.id === invites.find((i) => i.id)!.paperID) || { name: "Unknown Paper" }).name });
+      const baseStaff = [...staff];
+      baseStaff.push({ paperID: invites.find((i) => i.id)!.paperID, role: invites.find((i) => i.id)!.role });
+      setStaff(baseStaff);
+      setPapers(base);
+    }
+    const baseInv = [...invites].filter((i) => i.id !== id);
+    setInvites(baseInv);
+  }
   return (
     <div className="flex flex-col gap-2 bg-slate-300 dark:bg-slate-800 p-2 rounded-lg">
       <h2 className="text-xl font-semibold"><FontAwesomeIcon icon={faNewspaper} /> Papers</h2>
@@ -94,6 +119,10 @@ export function UserPapersList({ origPapers, origInvites, origStaff, invitedPape
       {invites.filter((i) => i.status === "pending").map((invite) => <Link href={`/admin/papers/${invite.paperID}`} key={invite.id} className="flex flex-col">
         <h2 className="text-lg font-semibold hover:text-sky-500"><FontAwesomeIcon icon={faNewspaper} /> <u>{(invitedPapers.find((p) => p.id === invite.paperID) || { name: "Unknown Paper" }).name}</u></h2>
         <RoleParser role={invite.role} />
+        <div className="flex gap-2">
+          <button type="button" onClick={() => decideInvite(invite.id, true)} className="">Accept</button>
+          <button type="button" onClick={() => decideInvite(invite.id, false)} className="">Decline</button>
+        </div>
       </Link>)}
       {invites.filter((i) => i.status === "pending").length < 1 && <p className="text-center md:text-start -mt-2">This user has no pending invites!</p>}
     </div>
