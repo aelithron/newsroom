@@ -31,7 +31,7 @@ async function Users({ searchParams }: { searchParams: Promise<{ page?: string }
         <h2 className="text-xl">Global Admin</h2>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-1">
-        {list.users.map((user) => <UserCard user={user} key={user.id} />)}
+        {list.users.sort((a, b) => { return a.createdAt.getTime() - b.createdAt.getTime() }).map((user) => <UserCard user={user} key={user.id} />)}
       </div>
       <div className="flex gap-1 justify-center mt-1 text-lg">
         {page > 1 && <Link href={`/admin/users?page=${page - 1}`} className="hover:text-sky-500"><FontAwesomeIcon icon={faArrowLeft} /></Link>}

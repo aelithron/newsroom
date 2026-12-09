@@ -1,7 +1,7 @@
 import { BackButton, ItemNotFound, Loader, NoPermission } from "@/app/ui.module";
 import { auth } from "@/utils/auth";
 import { db } from "@/utils/db";
-import { faBan, faCheck, faLock, faUser, faX } from "@fortawesome/free-solid-svg-icons";
+import { faBan, faCheck, faClock, faEnvelope, faLock, faToolbox, faUser, faX } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Metadata } from "next";
 import { headers } from "next/headers";
@@ -37,11 +37,12 @@ async function UserInfo({ params }: { params: Promise<{ userid: string }> }) {
         <div className="flex flex-col">
           <div className="flex gap-2 p-2 bg-slate-300 dark:bg-slate-800 rounded-t-lg">
             {/* eslint-disable-next-line @next/next/no-img-element*/}
-            <img src={user.image || gravatarURL} alt="Profile Picture" width={80} height={80} className="rounded-lg" />
+            <img src={user.image || gravatarURL} alt="Profile Picture" width={100} height={100} className="rounded-lg aspect-square object-cover" />
             <div className="flex flex-col">
               <h2 className="text-xl font-semibold">{user.name}</h2>
-              <p>{user.email} <FontAwesomeIcon icon={user.emailVerified ? faCheck : faX} className={user.emailVerified ? "text-green-500" : "text-red-500"} /></p>
-              <p>Role: {user.role === "admin" ? "Global Admin" : "User"}</p>
+              <p><FontAwesomeIcon icon={faEnvelope} /> {user.email} <FontAwesomeIcon icon={user.emailVerified ? faCheck : faX} className={user.emailVerified ? "text-green-500" : "text-red-500"} /></p>
+              <p>Created: <FontAwesomeIcon icon={faClock} /> {Intl.DateTimeFormat("en-us", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Los_Angeles" }).format(user.createdAt)}</p>
+              <p>Role: <FontAwesomeIcon icon={user.role === "admin" ? faToolbox : faUser} /> {user.role === "admin" ? "Global Admin" : "User"}</p>
             </div>
           </div>
           {user.banned && <div className="flex flex-col gap-0.5 bg-slate-300 dark:bg-slate-800 p-2">
@@ -58,7 +59,7 @@ async function UserInfo({ params }: { params: Promise<{ userid: string }> }) {
           <UserActions user={user} />
           <UserEditor user={user} />
         </div>
-        <UserPapersList origPapers={user.papers} origStaff={user.staff} origInvites={user.invites} invitedPapers={user.invitedPapers} />
+        <UserPapersList origPapers={user.papers} origStaff={user.staff} origInvites={user.invites} invitedPapers={user.invitedPapers} invitingUsers={user.invitingUsers} />
       </div>
     </div>
   );

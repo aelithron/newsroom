@@ -1,5 +1,5 @@
 "use client";
-import { faEnvelope, faPlus, faSave, faTrash, faUserMinus, faUserPlus, faUsers } from "@fortawesome/free-solid-svg-icons";
+import { faClock, faEnvelope, faPlus, faSave, faTrash, faUserMinus, faUserPlus, faUsers } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter } from "next/navigation";
 import { Dispatch, SetStateAction, SubmitEvent, useState } from "react";
@@ -37,9 +37,9 @@ export function PaperActions({ paper }: { paper: { id: number, name: string } })
   );
 }
 
-export function AdminStaffUI({ paper, adminID }: { paper: { id: number, name: string, staff: { userID: string, role: "manager" | "writer" | "reader" }[], memberships: { id: string, name: string, image: string | null, email: string }[], invites: { email: string, id: number, role: "reader" | "writer" | "manager", paperID: number, status: "pending" | "declined" | "accepted", inviter: string | null, adminSent: boolean }[] }, adminID: string }) {
-  const [allStaff, setAllStaff] = useState<{ userID: string, role: "manager" | "writer" | "reader" }[]>(paper.staff);
-  const [invites, setInvites] = useState<{ email: string, id: number, role: "reader" | "writer" | "manager", paperID: number, status: "pending" | "declined" | "accepted", inviter: string | null, adminSent: boolean }[]>(paper.invites);
+export function AdminStaffUI({ paper, adminID }: { paper: { id: number, name: string, staff: { userID: string, role: "manager" | "writer" | "reader", joinedAt: Date }[], memberships: { id: string, name: string, image: string | null, email: string }[], invites: { email: string, id: number, role: "reader" | "writer" | "manager", paperID: number, status: "pending" | "declined" | "accepted", inviter: string | null, adminSent: boolean, sentAt: Date }[] }, adminID: string }) {
+  const [allStaff, setAllStaff] = useState<{ userID: string, role: "manager" | "writer" | "reader", joinedAt: Date }[]>(paper.staff);
+  const [invites, setInvites] = useState<{ email: string, id: number, role: "reader" | "writer" | "manager", paperID: number, status: "pending" | "declined" | "accepted", inviter: string | null, adminSent: boolean, sentAt: Date }[]>(paper.invites);
   const [addFormShown, setAddFormShown] = useState<boolean>(false);
   return (
     <div className="flex flex-col gap-1 bg-slate-300 dark:bg-slate-800 p-2 rounded-lg">
@@ -49,9 +49,9 @@ export function AdminStaffUI({ paper, adminID }: { paper: { id: number, name: st
       </div>
       {addFormShown && <AddStaffForm paperID={paper.id} setAddFormShown={setAddFormShown} invites={invites} setInvites={setInvites} adminID={adminID} />}
       <div className="flex flex-col my-1 gap-2">
-        {allStaff.filter((s) => s.role === "manager").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} paper={paper} staff={allStaff} setStaff={setAllStaff} />)}
-        {allStaff.filter((s) => s.role === "writer").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} paper={paper} staff={allStaff} setStaff={setAllStaff} />)}
-        {allStaff.filter((s) => s.role === "reader").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} paper={paper} staff={allStaff} setStaff={setAllStaff} />)}
+        {allStaff.filter((s) => s.role === "manager").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} joinedAt={staff.joinedAt} paper={paper} staff={allStaff} setStaff={setAllStaff} />)}
+        {allStaff.filter((s) => s.role === "writer").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} joinedAt={staff.joinedAt} paper={paper} staff={allStaff} setStaff={setAllStaff} />)}
+        {allStaff.filter((s) => s.role === "reader").map((staff) => <StaffCard key={staff.userID} userID={staff.userID} role={staff.role} joinedAt={staff.joinedAt} paper={paper} staff={allStaff} setStaff={setAllStaff} />)}
       </div>
       {allStaff.length < 1 && <div className="flex flex-col -mt-3">
         <p>There are no staff on this paper! This likely means one of the following happened:</p>
@@ -62,12 +62,13 @@ export function AdminStaffUI({ paper, adminID }: { paper: { id: number, name: st
       {invites.filter((i) => i.status === "pending").map((invite) => <div key={invite.email} className="flex flex-col -mt-1">
         <p className="text-lg font-semibold">{invite.email}</p>
         <RoleParser role={invite.role} />
+        <p>Sent At: <FontAwesomeIcon icon={faClock} /> {Intl.DateTimeFormat("en-us", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Los_Angeles" }).format(invite.sentAt)}</p>
       </div>)}
       {invites.filter((i) => i.status === "pending").length < 1 && <p className="-mt-1">There are no invites on this paper!</p>}
     </div>
   );
 }
-function StaffCard({ userID, role, paper, staff, setStaff }: { userID: string, role: "manager" | "writer" | "reader", paper: { name: string, id: number, memberships: { id: string, name: string, image: string | null, email: string }[]; }, staff: { userID: string, role: "manager" | "writer" | "reader" }[], setStaff: Dispatch<SetStateAction<{ userID: string, role: "manager" | "writer" | "reader" }[]>> }) {
+function StaffCard({ userID, role, joinedAt, paper, staff, setStaff }: { userID: string, role: "manager" | "writer" | "reader", joinedAt: Date, paper: { name: string, id: number, memberships: { id: string, name: string, image: string | null, email: string }[]; }, staff: { userID: string, role: "manager" | "writer" | "reader", joinedAt: Date }[], setStaff: Dispatch<SetStateAction<{ userID: string, role: "manager" | "writer" | "reader", joinedAt: Date }[]>> }) {
   const user = paper.memberships.find((user) => user.id === userID);
   if (!user) return null;
   const gravatarURL = `https://gravatar.com/avatar/${crypto.createHash("sha256").update(user.email.toLowerCase().trim()).digest("hex")}`;
@@ -100,11 +101,12 @@ function StaffCard({ userID, role, paper, staff, setStaff }: { userID: string, r
           <button onClick={handleDelete} className="hover:text-sky-500"><FontAwesomeIcon icon={faUserMinus} /></button>
         </div>
         <EditStaffRole paperID={paper.id} userID={user.id} curRole={role} staff={staff} setStaff={setStaff} />
+        <p>Joined: <FontAwesomeIcon icon={faClock} /> {Intl.DateTimeFormat("en-us", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Los_Angeles" }).format(joinedAt)}</p>
       </div>
     </div>
   )
 }
-function EditStaffRole({ paperID, userID, curRole, staff, setStaff }: { paperID: number, userID: string, curRole: "manager" | "writer" | "reader", staff: { userID: string, role: "manager" | "writer" | "reader" }[], setStaff: Dispatch<SetStateAction<{ userID: string, role: "manager" | "writer" | "reader" }[]>> }) {
+function EditStaffRole({ paperID, userID, curRole, staff, setStaff }: { paperID: number, userID: string, curRole: "manager" | "writer" | "reader", staff: { userID: string, role: "manager" | "writer" | "reader", joinedAt: Date }[], setStaff: Dispatch<SetStateAction<{ userID: string, role: "manager" | "writer" | "reader", joinedAt: Date }[]>> }) {
   const [edited, setEdited] = useState<boolean>(false);
   const [role, setRole] = useState<string>(curRole);
   async function handleSubmit(e: SubmitEvent) {
@@ -125,7 +127,7 @@ function EditStaffRole({ paperID, userID, curRole, staff, setStaff }: { paperID:
     setEdited(false);
     if (!body.changeFlag) {
       const base = [...staff].filter((s) => s.userID !== userID);
-      base.push({ userID, role: role as "manager" | "writer" | "reader" });
+      base.push({ userID, role: role as "manager" | "writer" | "reader", joinedAt: new Date() });
       setStaff(base);
     }
   }
@@ -147,7 +149,7 @@ function EditStaffRole({ paperID, userID, curRole, staff, setStaff }: { paperID:
     </form>
   );
 }
-function AddStaffForm({ paperID, setAddFormShown, invites, setInvites, adminID }: { paperID: number, setAddFormShown: Dispatch<SetStateAction<boolean>>, invites: { email: string, id: number, role: "reader" | "writer" | "manager", paperID: number, status: "pending" | "declined" | "accepted", inviter: string | null, adminSent: boolean }[], setInvites: Dispatch<SetStateAction<{ email: string, id: number, role: "reader" | "writer" | "manager", paperID: number, status: "pending" | "declined" | "accepted", inviter: string | null, adminSent: boolean }[]>>, adminID: string }) {
+function AddStaffForm({ paperID, setAddFormShown, invites, setInvites, adminID }: { paperID: number, setAddFormShown: Dispatch<SetStateAction<boolean>>, invites: { email: string, id: number, role: "reader" | "writer" | "manager", paperID: number, status: "pending" | "declined" | "accepted", inviter: string | null, adminSent: boolean, sentAt: Date }[], setInvites: Dispatch<SetStateAction<{ email: string, id: number, role: "reader" | "writer" | "manager", paperID: number, status: "pending" | "declined" | "accepted", inviter: string | null, adminSent: boolean, sentAt: Date }[]>>, adminID: string }) {
   const [email, setEmail] = useState<string>("");
   const [role, setRole] = useState<"manager" | "writer" | "reader" | "unselected">("unselected");
   const [mode, setMode] = useState<"invite" | "force">("invite");
@@ -176,7 +178,7 @@ function AddStaffForm({ paperID, setAddFormShown, invites, setInvites, adminID }
     }
     if (mode === "invite") {
       const base = [...invites];
-      base.push({ id: parseInt(body.inviteID), email: email.trim().toLowerCase(), role, status: "pending", adminSent: true, inviter: adminID, paperID });
+      base.push({ id: parseInt(body.inviteID), email: email.trim().toLowerCase(), role, status: "pending", adminSent: true, inviter: adminID, paperID, sentAt: new Date() });
       setInvites(base);
       setAddFormShown(false);
       return;

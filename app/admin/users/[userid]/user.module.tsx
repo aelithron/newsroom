@@ -1,7 +1,7 @@
 "use client";
 import { RoleParser } from "@/app/ui.module";
 import { authClient } from "@/utils/auth-client";
-import { faCheck, faEnvelope, faHammer, faMagnifyingGlass, faNewspaper, faPencil, faSave, faX } from "@fortawesome/free-solid-svg-icons";
+import { faCheck, faClock, faEnvelope, faHammer, faMagnifyingGlass, faNewspaper, faPencil, faSave, faToolbox, faUser, faX } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -144,11 +144,13 @@ export function UserEditor({ user }: { user: UserInfo }) {
   );
 }
 
-export function UserPapersList({ origPapers, origInvites, origStaff, invitedPapers }: { origPapers: { name: string, id: number }[], origInvites: { id: number, role: "reader" | "writer" | "manager", paperID: number, status: "pending" | "declined" | "accepted", inviter: string | null, adminSent: boolean }[], origStaff: { role: "manager" | "writer" | "reader", paperID: number }[], invitedPapers: { name: string, id: number }[] }) {
+export function UserPapersList({ origPapers, origInvites, origStaff, invitedPapers, invitingUsers }: { origPapers: { name: string, id: number }[], origInvites: { id: number, role: "reader" | "writer" | "manager", paperID: number, status: "pending" | "declined" | "accepted", inviter: string | null, adminSent: boolean, sentAt: Date }[], origStaff: { role: "manager" | "writer" | "reader", paperID: number, joinedAt: Date }[], invitedPapers: { name: string, id: number }[], invitingUsers: { name: string, id: string }[] }) {
   const [papers, setPapers] = useState<{ name: string, id: number }[]>(origPapers);
-  const [staff, setStaff] = useState<{ paperID: number, role: "manager" | "writer" | "reader" }[]>(origStaff);
-  const [invites, setInvites] = useState<{ id: number, role: "reader" | "writer" | "manager", paperID: number, status: "pending" | "declined" | "accepted", inviter: string | null, adminSent: boolean }[]>(origInvites);
+  const [staff, setStaff] = useState<{ paperID: number, role: "manager" | "writer" | "reader", joinedAt: Date }[]>(origStaff);
+  const [invites, setInvites] = useState<{ id: number, role: "reader" | "writer" | "manager", paperID: number, status: "pending" | "declined" | "accepted", inviter: string | null, adminSent: boolean, sentAt: Date }[]>(origInvites);
   async function decideInvite(id: number, status: boolean) {
+    const check = confirm(`You are about to force-${status ? "accept" : "decline"} the user's invite to ${(invitedPapers.find((p) => p.id === invites.find((i) => i.id)!.paperID) || { name: "Unknown Paper" }).name}. Are you sure?`);
+    if (!check) return;
     let body;
     try {
       const res = await fetch("/api/admin/invites", { method: "PUT", body: JSON.stringify({ inviteID: id, accepted: status }) });
@@ -166,7 +168,7 @@ export function UserPapersList({ origPapers, origInvites, origStaff, invitedPape
       const base = [...papers];
       base.push({ id: invites.find((i) => i.id)!.paperID, name: (invitedPapers.find((p) => p.id === invites.find((i) => i.id)!.paperID) || { name: "Unknown Paper" }).name });
       const baseStaff = [...staff];
-      baseStaff.push({ paperID: invites.find((i) => i.id)!.paperID, role: invites.find((i) => i.id)!.role });
+      baseStaff.push({ paperID: invites.find((i) => i.id)!.paperID, role: invites.find((i) => i.id)!.role, joinedAt: new Date() });
       setStaff(baseStaff);
       setPapers(base);
     }
@@ -179,6 +181,7 @@ export function UserPapersList({ origPapers, origInvites, origStaff, invitedPape
       {papers.map((paper) => <Link href={`/admin/papers/${paper.id}`} key={paper.id} className="flex flex-col">
         <h2 className="text-lg font-semibold hover:text-sky-500"><FontAwesomeIcon icon={faNewspaper} /> <u>{paper.name}</u></h2>
         <RoleParser role={(staff.find((s) => s.paperID === paper.id) || { role: "reader" }).role} />
+        <p>Joined: <FontAwesomeIcon icon={faClock} /> {Intl.DateTimeFormat("en-us", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Los_Angeles" }).format((staff.find((s) => s.paperID === paper.id) || { joinedAt: new Date() }).joinedAt)}</p>
       </Link>)}
       {papers.length < 1 && <p className="text-center md:text-start">This user is not a member of any papers!</p>}
       <h2 className="text-xl font-semibold -mb-1 text-center md:text-start"><FontAwesomeIcon icon={faEnvelope} /> Invites</h2>
@@ -186,7 +189,9 @@ export function UserPapersList({ origPapers, origInvites, origStaff, invitedPape
         <Link href={`/admin/papers/${invite.paperID}`} className="flex flex-col">
           <h2 className="text-lg font-semibold hover:text-sky-500"><FontAwesomeIcon icon={faNewspaper} /> <u>{(invitedPapers.find((p) => p.id === invite.paperID) || { name: "Unknown Paper" }).name}</u></h2>
           <RoleParser role={invite.role} />
+          <p>Sent At: <FontAwesomeIcon icon={faClock} /> {Intl.DateTimeFormat("en-us", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Los_Angeles" }).format(invite.sentAt)}</p>
         </Link>
+        {invitingUsers.find((u) => u.id === invite.inviter) ? <Link href={`/admin/users/${invite.inviter}`}>Sent By: <FontAwesomeIcon icon={invite.adminSent ? faToolbox : faUser} /> <u className="hover:text-sky-500">{invitingUsers.find((u) => u.id === invite.inviter)!.name}</u>{invite.adminSent && <b> (using Global Admin)</b>}</Link> : <p>Sent By: <FontAwesomeIcon icon={invite.adminSent ? faToolbox : faUser} /> <i>Unknown</i>{invite.adminSent && <b> (using Global Admin)</b>}</p>}
         <div className="flex gap-2 mt-1">
           <button type="button" onClick={() => decideInvite(invite.id, true)} className="py-1 px-2 rounded-lg bg-green-300 dark:bg-green-600 hover:text-sky-500"><FontAwesomeIcon icon={faCheck} /> Accept</button>
           <button type="button" onClick={() => decideInvite(invite.id, false)} className="py-1 px-2 rounded-lg bg-red-300 dark:bg-red-600 hover:text-sky-500"><FontAwesomeIcon icon={faX} /> Decline</button>

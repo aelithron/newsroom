@@ -4,14 +4,16 @@ import { defineRelationsPart } from "drizzle-orm";
 
 export const paperTable = pgTable("papers", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  name: text().notNull()
+  name: text().notNull(),
+  createdAt: timestamp("created_at", { mode: "date", withTimezone: true }).notNull().defaultNow()
 });
 
 export const roleEnum = pgEnum("role", ["reader", "writer", "manager"]);
 export const staffTable = pgTable("staff", {
   paperID: integer("paper_id").notNull().references(() => paperTable.id, { onDelete: "cascade" }),
   userID: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
-  role: roleEnum().notNull().default("reader")
+  role: roleEnum().notNull().default("reader"),
+  joinedAt: timestamp("joined_at", { mode: "date", withTimezone: true }).notNull().defaultNow()
 }, (t) => [primaryKey({ columns: [t.paperID, t.userID] })]);
 
 export const inviteStatusEnum = pgEnum("invite_status", ["pending", "declined", "accepted"])
@@ -21,6 +23,7 @@ export const inviteTable = pgTable("invites", {
   email: text().notNull(),
   status: inviteStatusEnum().notNull().default("pending"),
   role: roleEnum().notNull().default("reader"),
+  sentAt: timestamp("sent_at", { mode: "date", withTimezone: true }).notNull().defaultNow(),
   inviter: text().references(() => user.id, { onDelete: "set null" }),
   adminSent: boolean("admin_sent").notNull().default(false)
 });
