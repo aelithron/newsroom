@@ -6,6 +6,7 @@ import { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
+import crypto from "crypto";
 
 export const metadata: Metadata = { title: "Users | Global Admin" };
 export default function Page({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
@@ -41,10 +42,16 @@ async function Users({ searchParams }: { searchParams: Promise<{ page?: string }
     </div>
   );
 }
-async function UserCard({ user }: { user: { id: string, name: string } }) {
+async function UserCard({ user }: { user: { id: string, name: string, email: string, image?: string | null } }) {
+  const gravatarURL = `https://gravatar.com/avatar/${crypto.createHash("sha256").update(user.email.toLowerCase().trim()).digest("hex")}?d=initials&initials=${user.name.split(" ").map((a) => a.substring(0, 1)).join("")}`;
   return (
-    <Link key={user.id} href={`/admin/users/${user.id}`} className="flex flex-col p-2 rounded-lg bg-slate-300 dark:bg-slate-800">
-      <h2 className="text-lg font-semibold hover:text-sky-500 underline">{user.name}</h2>
+    <Link key={user.id} href={`/admin/users/${user.id}`} className="flex items-center gap-2 p-2 rounded-lg bg-slate-300 dark:bg-slate-800">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={user.image || gravatarURL} width={40} height={40} alt="User profile picture" className="rounded-lg" />
+      <div className="flex flex-col">
+        <h2 className="text-lg font-semibold hover:text-sky-500 underline -mb-0.5">{user.name}</h2>
+        <p>{user.email}</p>
+      </div>
     </Link>
   )
 }

@@ -17,7 +17,7 @@ export default function StaffList({ paperID, origStaff, memberships, readOnly }:
 }
 function StaffCard({ paperID, user, role, staffList, setStaffList, readOnly }: { paperID: number, user: { id: string, name: string, email: string, image: string | null } | undefined, role: string, staffList: { userID: string, role: string }[], setStaffList: Dispatch<SetStateAction<{ userID: string, role: string }[]>>, readOnly: boolean }) {
   if (!user) return null;
-  const gravatarURL = `https://gravatar.com/avatar/${crypto.createHash("sha256").update(user.email.toLowerCase().trim()).digest("hex")}`;
+  const gravatarURL = `https://gravatar.com/avatar/${crypto.createHash("sha256").update(user.email.toLowerCase().trim()).digest("hex")}?d=initials&initials=${user.name.split(" ").map((a) => a.substring(0, 1)).join("")}`;
   return (
     <div className="flex gap-2 p-2 rounded-lg bg-slate-300 dark:bg-slate-800 w-full md:w-fit">
       {/* eslint-disable-next-line @next/next/no-img-element */}

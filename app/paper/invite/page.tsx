@@ -47,7 +47,7 @@ async function InvitePage() {
           <div className="flex gap-1 md:items-center">
             <p>Sent By: </p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={inviterPFP(userInfo.invitingUsers.find((user) => user.id === invite.inviter) || { image: null, email: null })} alt="Profile Picture" height={30} width={30} className="rounded-lg" referrerPolicy="no-referrer" />
+            <img src={inviterPFP(userInfo.invitingUsers.find((user) => user.id === invite.inviter) || { image: null, email: null, name: null })} alt="Profile Picture" height={30} width={30} className="rounded-lg" referrerPolicy="no-referrer" />
             <p>{(userInfo.invitingUsers.find((user) => user.id === invite.inviter) || { name: "Unknown" }).name}</p>
           </div>
           {userInfo.invitingUsers.find((user) => user.id === invite.inviter) && <p className="text-sm">({userInfo.invitingUsers.find((user) => user.id === invite.inviter)!.email})</p>}
@@ -62,8 +62,8 @@ async function InvitePage() {
     </div>
   )
 }
-function inviterPFP(user: { image: string | null, email: string | null }): string {
+function inviterPFP(user: { image: string | null, email: string | null, name: string | null }): string {
   if (user.image && user.image.trim().length > 1) return user.image.trim();
-  if (user.email && user.email.trim().length > 1) { return `https://gravatar.com/avatar/${crypto.createHash("sha256").update(user.email.toLowerCase().trim()).digest("hex")}` }
+  if (user.email && user.email.trim().length > 1) { return `https://gravatar.com/avatar/${crypto.createHash("sha256").update(user.email.toLowerCase().trim()).digest("hex")}?d=initials&initials=${(user.name || "").split(" ").map((a) => a.substring(0, 1)).join("")}` }
   return "https://gravatar.com/avatar?d=initials";
 }

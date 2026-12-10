@@ -25,7 +25,7 @@ async function UserInfo({ params }: { params: Promise<{ userid: string }> }) {
   if (!session || session.user.role !== "admin") return (<NoPermission backLink="/" />);
   const user = await db.query.user.findFirst({ where: { id: (await params).userid.trim() }, with: { papers: true, staff: true, invites: true, invitedPapers: true, invitingUsers: true } });
   if (!user) return (<ItemNotFound item="User" backLink="/admin/users" />);
-  const gravatarURL = `https://gravatar.com/avatar/${crypto.createHash("sha256").update(user.email.toLowerCase().trim()).digest("hex")}`;
+  const gravatarURL = `https://gravatar.com/avatar/${crypto.createHash("sha256").update(user.email.toLowerCase().trim()).digest("hex")}?d=initials&initials=${user.name.split(" ").map((a) => a.substring(0, 1)).join("")}`;
   return (
     <div className="flex flex-col gap-2">
       <BackButton link="/admin/users" className="mb-2" />

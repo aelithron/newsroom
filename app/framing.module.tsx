@@ -30,7 +30,7 @@ export async function GeneralHeader() {
 async function AuthedButtons({ loadPaperLink }: { loadPaperLink: boolean }) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return (<AuthButtons />);
-  const gravatarURL = `https://gravatar.com/avatar/${crypto.createHash("sha256").update(session.user.email.toLowerCase().trim()).digest("hex")}`;
+  const gravatarURL = `https://gravatar.com/avatar/${crypto.createHash("sha256").update(session.user.email.toLowerCase().trim()).digest("hex")}?d=initials&initials=${session.user.name.split(" ").map((a) => a.substring(0, 1)).join("")}`;
   return (
     <div className="flex gap-3 items-center justify-center md:justify-start">
       {loadPaperLink && <Link href={"/paper"} className="hover:text-sky-500"><FontAwesomeIcon icon={faNewspaper} /> Papers</Link>}
@@ -109,7 +109,7 @@ export function AdminHeader() {
 async function AdminProfileWrapper() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return null;
-  const gravatarURL = `https://gravatar.com/avatar/${crypto.createHash("sha256").update(session.user.email.toLowerCase().trim()).digest("hex")}`;
+  const gravatarURL = `https://gravatar.com/avatar/${crypto.createHash("sha256").update(session.user.email.toLowerCase().trim()).digest("hex")}?d=initials&initials=${session.user.name.split(" ").map((a) => a.substring(0, 1)).join("")}`;
   return (<UserProfile imageURL={session.user.image || gravatarURL} name={session.user.name} />);
 }
 

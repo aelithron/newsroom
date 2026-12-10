@@ -72,7 +72,7 @@ export function AdminStaffUI({ paper, adminID }: { paper: { id: number, name: st
 function StaffCard({ userID, role, joinedAt, paper, staff, setStaff }: { userID: string, role: "manager" | "writer" | "reader", joinedAt: Date, paper: { name: string, id: number, memberships: { id: string, name: string, image: string | null, email: string }[]; }, staff: { userID: string, role: "manager" | "writer" | "reader", joinedAt: Date }[], setStaff: Dispatch<SetStateAction<{ userID: string, role: "manager" | "writer" | "reader", joinedAt: Date }[]>> }) {
   const user = paper.memberships.find((user) => user.id === userID);
   if (!user) return null;
-  const gravatarURL = `https://gravatar.com/avatar/${crypto.createHash("sha256").update(user.email.toLowerCase().trim()).digest("hex")}`;
+  const gravatarURL = `https://gravatar.com/avatar/${crypto.createHash("sha256").update(user.email.toLowerCase().trim()).digest("hex")}?d=initials&initials=${user.name.split(" ").map((a) => a.substring(0, 1)).join("")}`;
   async function handleDelete() {
     const check = confirm(`Are you sure you want to remove "${user!.name}" from "${paper.name}" using admin powers?\nThey are currently a ${role} of this paper.\nThey won't be able to access the paper unless re-added by a manager of the paper or a Global Admin.`);
     if (!check) return;
