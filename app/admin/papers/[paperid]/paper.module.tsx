@@ -6,6 +6,7 @@ import { Dispatch, SetStateAction, SubmitEvent, useState } from "react";
 import crypto from "crypto";
 import Link from "next/link";
 import { RoleParser } from "@/app/ui.module";
+import { ClientTime } from "@/app/clientui.module";
 
 export function PaperActions({ paper }: { paper: { id: number, name: string } }) {
   const router = useRouter();
@@ -62,7 +63,7 @@ export function AdminStaffUI({ paper, adminID }: { paper: { id: number, name: st
       {invites.filter((i) => i.status === "pending").map((invite) => <div key={invite.email} className="flex flex-col -mt-1">
         <p className="text-lg font-semibold">{invite.email}</p>
         <RoleParser role={invite.role} />
-        <p>Sent At: <FontAwesomeIcon icon={faClock} /> {Intl.DateTimeFormat("en-us", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Los_Angeles" }).format(invite.sentAt)}</p>
+        <p>Sent At: <FontAwesomeIcon icon={faClock} /> <ClientTime date={invite.sentAt} /></p>
       </div>)}
       {invites.filter((i) => i.status === "pending").length < 1 && <p className="-mt-1">There are no invites on this paper!</p>}
     </div>
@@ -101,7 +102,7 @@ function StaffCard({ userID, role, joinedAt, paper, staff, setStaff }: { userID:
           <button onClick={handleDelete} className="hover:text-sky-500"><FontAwesomeIcon icon={faUserMinus} /></button>
         </div>
         <EditStaffRole paperID={paper.id} userID={user.id} curRole={role} staff={staff} setStaff={setStaff} />
-        <p>Joined: <FontAwesomeIcon icon={faClock} /> {Intl.DateTimeFormat("en-us", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Los_Angeles" }).format(joinedAt)}</p>
+        <p>Joined: <FontAwesomeIcon icon={faClock} /> <ClientTime date={joinedAt} /></p>
       </div>
     </div>
   )

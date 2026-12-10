@@ -7,6 +7,7 @@ import { Metadata } from "next";
 import { headers } from "next/headers";
 import { Suspense } from "react";
 import { AdminStaffUI, PaperActions } from "./paper.module";
+import { ClientTime } from "@/app/clientui.module";
 
 export const metadata: Metadata = { title: "Paper | Global Admin" };
 export default function Page({ params }: { params: Promise<{ paperid: string }> }) {
@@ -35,7 +36,7 @@ async function PaperInfo({ params }: { params: Promise<{ paperid: string }> }) {
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1 bg-slate-300 dark:bg-slate-800 p-2 rounded-lg">
             <h1 className="text-lg font-semibold"><FontAwesomeIcon icon={faNewspaper} /> {paper.name}</h1>
-            <p>Created: <FontAwesomeIcon icon={faClock} /> {Intl.DateTimeFormat("en-us", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Los_Angeles" }).format(paper.createdAt)}</p>
+            <p>Created: <FontAwesomeIcon icon={faClock} /> <ClientTime date={paper.createdAt} /></p>
             <p>Staff: {paper.staff.filter((s) => s.role === "manager").length} Manager(s), {paper.staff.filter((s) => s.role === "writer").length} Writer(s), {paper.staff.filter((s) => s.role === "reader").length} Reader(s) - <b>({paper.staff.length} total)</b></p>
             <PaperActions paper={paper} />
           </div>

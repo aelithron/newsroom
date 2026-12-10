@@ -7,7 +7,8 @@ import { Metadata } from "next";
 import { headers } from "next/headers";
 import { Suspense } from "react";
 import crypto from "crypto";
-import { UserActions, ClientTime, UserPapersList, UserEditor } from "./user.module";
+import { UserActions, UserPapersList, UserEditor } from "./user.module";
+import { ClientTime } from "@/app/clientui.module";
 
 export const metadata: Metadata = { title: "User | Global Admin" };
 export default function Page({ params }: { params: Promise<{ userid: string }> }) {
@@ -41,7 +42,7 @@ async function UserInfo({ params }: { params: Promise<{ userid: string }> }) {
             <div className="flex flex-col">
               <h2 className="text-xl font-semibold">{user.name}</h2>
               <p><FontAwesomeIcon icon={faEnvelope} /> {user.email} <FontAwesomeIcon icon={user.emailVerified ? faCheck : faX} className={user.emailVerified ? "text-green-500" : "text-red-500"} /></p>
-              <p>Created: <FontAwesomeIcon icon={faClock} /> {Intl.DateTimeFormat("en-us", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Los_Angeles" }).format(user.createdAt)}</p>
+              <p>Created: <FontAwesomeIcon icon={faClock} /> <ClientTime date={user.createdAt} /></p>
               <p>Role: <FontAwesomeIcon icon={user.role === "admin" ? faToolbox : faUser} /> {user.role === "admin" ? "Global Admin" : "User"}</p>
             </div>
           </div>
@@ -49,7 +50,7 @@ async function UserInfo({ params }: { params: Promise<{ userid: string }> }) {
             <h2 className="text-xl font-semibold text-center md:text-start"><FontAwesomeIcon icon={faBan} className="text-red-500" /> Banned</h2>
             <p>This user is banned from Newsroom.</p>
             <p>Reason: {user.banReason || "Unspecified"}</p>
-            <p>Expiry: {user.banExpires ? <ClientTime date={user.banExpires} /> : "Never"}</p>
+            <p>Expiry: {user.banExpires ? <ClientTime date={user.banExpires} options={{ dateStyle: "long" }} /> : "Never"}</p>
           </div>}
           {user.readOnly && <div className="flex flex-col gap-0.5 bg-slate-300 dark:bg-slate-800 p-2">
             <h2 className="text-xl font-semibold text-center md:text-start"><FontAwesomeIcon icon={faLock} className="text-amber-500" /> Read-Only</h2>
