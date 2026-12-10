@@ -2,7 +2,7 @@ import Image from "next/image";
 import notByAI from "@/public/not-by-ai.svg";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGithub } from "@fortawesome/free-brands-svg-icons";
-import { faBriefcase, faFileLines, faMicrophone, faNewspaper, faSignIn, faToolbox, faUserPlus, faUsers } from "@fortawesome/free-solid-svg-icons";
+import { faBriefcase, faFileLines, faFlag, faMicrophone, faNewspaper, faSignIn, faToolbox, faUserPlus, faUsers } from "@fortawesome/free-solid-svg-icons";
 import Link from "next/link";
 import { Suspense } from "react";
 import { auth } from "@/utils/auth";
@@ -99,6 +99,7 @@ export function AdminHeader() {
       <div className="flex items-center gap-3 mx-auto md:mx-0">
         <Link href="/admin/users" className="hover:text-sky-500"><FontAwesomeIcon icon={faUsers} /> Users</Link>
         <Link href="/admin/papers" className="hover:text-sky-500"><FontAwesomeIcon icon={faNewspaper} /> Papers</Link>
+        <Link href="/admin/flags" className="hover:text-sky-500"><FontAwesomeIcon icon={faFlag} /> Flags</Link>
         <Suspense fallback={<div className="bg-slate-200 dark:bg-slate-900 rounded-lg w-10 h-10" />}>
           <AdminProfileWrapper />
         </Suspense>

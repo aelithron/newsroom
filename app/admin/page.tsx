@@ -27,7 +27,7 @@ async function AdminHome() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-1">
         <MenuCard icon={faUsers} title="Users" desc="Manage all users on the instance." link="/admin/users" />
         <MenuCard icon={faNewspaper} title="Papers" desc="Manage papers and their settings." link="/admin/papers" />
-        <MenuCard icon={faFlag} title="Flags" desc="View and act on things that seem weird." link="/admin/flags" />
+        <MenuCard icon={faFlag} title="Flags" desc="Act on problems with the instance." link="/admin/flags" />
       </div>
     </div>
   );
