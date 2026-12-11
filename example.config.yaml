@@ -1,0 +1,9 @@
+# Newsroom configuration file
+
+# Terms and conditions for this instance.
+# You can use CommonMark markdown to format this (https://commonmark.org/help).
+terms: null
+
+# Privacy policy for this instance.
+# You can use CommonMark markdown to format this (https://commonmark.org/help).
+privacyPolicy: null

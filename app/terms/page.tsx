@@ -7,7 +7,7 @@ import Markdown from "react-markdown";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFileContract } from "@fortawesome/free-solid-svg-icons";
 
-export const metadata: Metadata = { title: "Privacy Policy" }
+export const metadata: Metadata = { title: "Terms and Conditions" }
 export default function Page() {
   return (
     <main>
@@ -30,7 +30,7 @@ async function Terms() {
       <p>By using this Newsroom instance in any way, you acknowledge and agree to the following terms and conditions.</p>
       <p>Please note that Newsroom is a free and open-source project, with the full source code available on GitHub at <a className="hover:text-sky-500 underline" href="https://github.com/aelithron/newsroom">github.com/aelithron/newsroom</a> under the MIT License.</p>
       {process.env.OVERRIDE_HOSTING_NOTICE !== "yes, i am nova and created newsroom" && <p>The following was provided by the host of this Newsroom instance. It does not necessarily represent the views of the Newsroom developer.</p>}
-      <div className="prose dark:prose-invert flex flex-col text-center md:text-start mt-2">
+      <div className="prose dark:prose-invert flex flex-col mt-2 *:my-1">
         <Markdown>{config.terms}</Markdown>
       </div>
     </div>
