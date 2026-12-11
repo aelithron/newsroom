@@ -2,7 +2,7 @@ import Image from "next/image";
 import notByAI from "@/public/not-by-ai.svg";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGithub } from "@fortawesome/free-brands-svg-icons";
-import { faBriefcase, faFileLines, faFlag, faMicrophone, faNewspaper, faSignIn, faToolbox, faUserPlus, faUsers } from "@fortawesome/free-solid-svg-icons";
+import { faBriefcase, faFileContract, faFileLines, faFlag, faLock, faMicrophone, faNewspaper, faSignIn, faToolbox, faUserPlus, faUsers } from "@fortawesome/free-solid-svg-icons";
 import Link from "next/link";
 import { Suspense } from "react";
 import { auth } from "@/utils/auth";
@@ -10,6 +10,7 @@ import { headers } from "next/headers";
 import crypto from "crypto";
 import { PaperDropdown, StopImpersonating, UserProfile } from "./framingclient.module";
 import { db } from "@/utils/db";
+import { loadConfig } from "@/utils/config";
 
 export async function GeneralHeader() {
   return (
@@ -48,14 +49,28 @@ function AuthButtons() {
   );
 }
 
-export async function Footer() {
+export function Footer() {
   return (
     <footer className="flex flex-col md:flex-row justify-center md:justify-between min-w-max gap-3 p-4 md:px-8 bg-violet-300 dark:bg-violet-950 items-center">
       <a href="https://github.com/aelithron/newsroom" target="_blank" className="flex gap-1 items-center"><FontAwesomeIcon icon={faGithub} /> Newsroom <p className="underline hover:text-sky-500">{process.env.VERSION || "Unknown Version"}</p></a>
+      <Suspense>
+        <LegalLinks />
+      </Suspense>
       <div className="flex gap-2">
         <a href="https://notbyai.fyi" target="_blank"><Image src={notByAI} alt="Developed by a human, not AI!" /></a>
       </div>
     </footer>
+  );
+}
+
+export async function LegalLinks() {
+  const config = await loadConfig();
+  if (!config || (!config.privacyPolicy && !config.terms)) return null;
+  return (
+    <div className="flex items-center gap-4">
+      {config.terms && <Link href={"/terms"} className="hover:text-sky-500"><FontAwesomeIcon icon={faFileContract} /> <u>Terms</u></Link>}
+      {config.privacyPolicy && <Link href={"/privacy"} className="hover:text-sky-500"><FontAwesomeIcon icon={faLock} /> <u>Privacy Policy</u></Link>}
+    </div>
   );
 }
 
