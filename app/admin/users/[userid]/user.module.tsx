@@ -149,12 +149,12 @@ export function UserPapersList({ origPapers, origInvites, origStaff, invitedPape
   const [papers, setPapers] = useState<{ name: string, id: number }[]>(origPapers);
   const [staff, setStaff] = useState<{ paperID: number, role: "manager" | "writer" | "reader", joinedAt: Date }[]>(origStaff);
   const [invites, setInvites] = useState<{ id: number, role: "reader" | "writer" | "manager", paperID: number, status: "pending" | "declined" | "accepted", inviter: string | null, adminSent: boolean, sentAt: Date }[]>(origInvites);
-  async function decideInvite(id: number, status: boolean) {
-    const check = confirm(`You are about to force-${status ? "accept" : "decline"} the user's invite to ${(invitedPapers.find((p) => p.id === invites.find((i) => i.id)!.paperID) || { name: "Unknown Paper" }).name}. Are you sure?`);
+  async function decideInvite(invite: { id: number, role: "reader" | "writer" | "manager", paperID: number, status: "pending" | "declined" | "accepted", inviter: string | null, adminSent: boolean, sentAt: Date }, status: boolean) {
+    const check = confirm(`You are about to force-${status ? "accept" : "decline"} the user's invite to ${(invitedPapers.find((p) => p.id === invite.paperID) || { name: "Unknown Paper" }).name}. Are you sure?`);
     if (!check) return;
     let body;
     try {
-      const res = await fetch("/api/admin/invites", { method: "PUT", body: JSON.stringify({ inviteID: id, accepted: status }) });
+      const res = await fetch("/api/admin/invites", { method: "PUT", body: JSON.stringify({ inviteID: invite.id, accepted: status }) });
       body = await res.json();
     } catch (e) {
       console.error(`Error ${status ? "accepting" : "declining"} invite!\n${e}`);
@@ -167,13 +167,13 @@ export function UserPapersList({ origPapers, origInvites, origStaff, invitedPape
     }
     if (status) {
       const base = [...papers];
-      base.push({ id: invites.find((i) => i.id)!.paperID, name: (invitedPapers.find((p) => p.id === invites.find((i) => i.id)!.paperID) || { name: "Unknown Paper" }).name });
+      base.push({ id: invite.paperID, name: (invitedPapers.find((p) => p.id === invite.paperID) || { name: "Unknown Paper" }).name });
       const baseStaff = [...staff];
       baseStaff.push({ paperID: invites.find((i) => i.id)!.paperID, role: invites.find((i) => i.id)!.role, joinedAt: new Date() });
       setStaff(baseStaff);
       setPapers(base);
     }
-    const baseInv = [...invites].filter((i) => i.id !== id);
+    const baseInv = [...invites].filter((i) => i.id !== invite.id);
     setInvites(baseInv);
   }
   return (
@@ -194,8 +194,8 @@ export function UserPapersList({ origPapers, origInvites, origStaff, invitedPape
         </Link>
         {invitingUsers.find((u) => u.id === invite.inviter) ? <Link href={`/admin/users/${invite.inviter}`}>Sent By: <FontAwesomeIcon icon={invite.adminSent ? faToolbox : faUser} /> <u className="hover:text-sky-500">{invitingUsers.find((u) => u.id === invite.inviter)!.name}</u>{invite.adminSent && <b> (using Global Admin)</b>}</Link> : <p>Sent By: <FontAwesomeIcon icon={invite.adminSent ? faToolbox : faUser} /> <i>Unknown</i>{invite.adminSent && <b> (using Global Admin)</b>}</p>}
         <div className="flex gap-2 mt-1">
-          <button type="button" onClick={() => decideInvite(invite.id, true)} className="py-1 px-2 rounded-lg bg-green-300 dark:bg-green-600 hover:text-sky-500"><FontAwesomeIcon icon={faCheck} /> Accept</button>
-          <button type="button" onClick={() => decideInvite(invite.id, false)} className="py-1 px-2 rounded-lg bg-red-300 dark:bg-red-600 hover:text-sky-500"><FontAwesomeIcon icon={faX} /> Decline</button>
+          <button type="button" onClick={() => decideInvite(invite, true)} className="py-1 px-2 rounded-lg bg-green-300 dark:bg-green-600 hover:text-sky-500"><FontAwesomeIcon icon={faCheck} /> Accept</button>
+          <button type="button" onClick={() => decideInvite(invite, false)} className="py-1 px-2 rounded-lg bg-red-300 dark:bg-red-600 hover:text-sky-500"><FontAwesomeIcon icon={faX} /> Decline</button>
         </div>
       </div>)}
       {invites.filter((i) => i.status === "pending").length < 1 && <p className="text-center md:text-start">This user has no pending invites!</p>}

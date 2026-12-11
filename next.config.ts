@@ -5,7 +5,12 @@ const nextConfig: NextConfig = {
   output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
-  allowedDevOrigins: ["sb-65gpch8gp5e2.vercel.run", "172.20.10.4"],
+  agentRules: false,
+  allowedDevOrigins: ["172.20.10.4"],
+  experimental: {
+    agentUpgrade: false,
+    staleTimes: { dynamic: 0 }
+  },
   turbopack: {
     rules: {
       "*.css": {
