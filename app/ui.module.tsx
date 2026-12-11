@@ -62,7 +62,7 @@ export function PaperNotFound() {
     </div>
   );
 }
-export function ItemNotFound({ item, backLink }: { item: "User" | "Paper" | "Interview", backLink?: string }) {
+export function ItemNotFound({ item, backLink }: { item: "User" | "Paper" | "Interview" | "Page", backLink?: string }) {
   return (
     <div className="flex flex-col min-h-screen text-center justify-center align-middle items-center gap-8 fixed inset-0">
       <p className="text-3xl font-semibold">{item} Not Found</p>
