@@ -1,0 +1,45 @@
+"use client";
+import { faFileCirclePlus } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { SubmitEvent, useState } from "react";
+
+export default function CreateArticleForm({ paperID, memberships }: { paperID: string, memberships: { name: string, id: string }[] }) {
+  const [title, setTitle] = useState<string>("");
+  const [assigned, setAssigned] = useState<string>("");
+  async function handleSubmit(e: SubmitEvent) {
+    e.preventDefault();
+    let body;
+    if (!title || title.trim().length < 1) {
+      alert("Please add a title!");
+      return;
+    }
+    try {
+      const res = await fetch("/api/article", { method: "POST", body: JSON.stringify({ paperID, title, assigned: (assigned.trim().length > 1 ? assigned.trim() : undefined) }) });
+      body = await res.json();
+    } catch (e) {
+      console.error(`Error saving interview!\n${e}`);
+      alert(`Error saving interview: unknown (check browser console)`);
+      return;
+    }
+    if (body.error) {
+      alert(`Error saving interview: ${body.message} (${body.error})`);
+      return;
+    }
+  }
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-2 mt-2">
+      <div className="flex flex-col gap-1 mx-auto md:mx-0">
+        <label className="font-semibold justify-between flex w-81"><p>Name</p> <p className="text-red-400">*</p></label>
+        <input className="bg-slate-300 dark:bg-slate-800 w-81 p-1 rounded-lg" value={title} onChange={(e) => setTitle(e.target.value)} />
+      </div>
+      <div className="flex flex-col gap-1 mx-auto md:mx-0">
+        <label className="font-semibold w-81">Assigned Writer</label>
+        <select className="bg-slate-300 dark:bg-slate-800 w-81 p-1 rounded-lg" value={assigned} onChange={(e) => setAssigned(e.target.value)}>
+          <option value={""}>-- None --</option>
+          {memberships.map((staff) => <option key={staff.id} value={staff.id}>{staff.name}</option>)}
+        </select>
+      </div>
+      <button type="submit" className="mt-2 px-2 py-1 rounded-lg bg-violet-300 dark:bg-violet-800 w-fit mx-auto md:mx-0 hover:text-sky-500"><FontAwesomeIcon icon={faFileCirclePlus} /> Create</button>
+    </form>
+  );
+}
