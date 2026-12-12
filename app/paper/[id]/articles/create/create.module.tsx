@@ -1,9 +1,11 @@
 "use client";
 import { faFileCirclePlus } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useRouter } from "next/navigation";
 import { SubmitEvent, useState } from "react";
 
 export default function CreateArticleForm({ paperID, memberships }: { paperID: string, memberships: { name: string, id: string }[] }) {
+  const router = useRouter();
   const [title, setTitle] = useState<string>("");
   const [assigned, setAssigned] = useState<string>("");
   async function handleSubmit(e: SubmitEvent) {
@@ -14,7 +16,7 @@ export default function CreateArticleForm({ paperID, memberships }: { paperID: s
       return;
     }
     try {
-      const res = await fetch("/api/article", { method: "POST", body: JSON.stringify({ paperID, title, assigned: (assigned.trim().length > 1 ? assigned.trim() : undefined) }) });
+      const res = await fetch("/api/articles", { method: "POST", body: JSON.stringify({ paperID, title, assigned: (assigned.trim().length > 1 ? assigned.trim() : undefined) }) });
       body = await res.json();
     } catch (e) {
       console.error(`Error saving interview!\n${e}`);
@@ -25,6 +27,7 @@ export default function CreateArticleForm({ paperID, memberships }: { paperID: s
       alert(`Error saving interview: ${body.message} (${body.error})`);
       return;
     }
+    router.push(`/paper/${paperID}/articles/${body.id}`);
   }
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-2 mt-2">

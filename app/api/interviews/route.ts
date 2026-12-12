@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
   if (!paper || !paper.staff.find((e) => e.userID === session.user.id)) return NextResponse.json({ error: "not_found", message: "Either that paper ID doesn't exist, or you don't have permission to access it." }, { status: 404 });
   if (!["manager", "writer"].includes(paper.staff.find((e) => e.userID === session.user.id)!.role)) return NextResponse.json({ error: "no_permission", message: "You don't have permission on this paper to do this." }, { status: 403 });
   if (session.user.readOnly) return NextResponse.json({ error: "read_only", message: "Your account was made read-only by a global admin, and thus cannot do this." }, { status: 403 });
-  const result = await db.insert(interviewTable).values({ paperID: parseInt(body.paperID), name: body.name || undefined, responses }).returning({ id: interviewTable.id });
+  const result = await db.insert(interviewTable).values({ paperID: parseInt(body.paperID), name: ((body.name && (body.name as string).trim().length >= 1) ? (body.name as string).trim() : undefined), responses }).returning({ id: interviewTable.id });
   return NextResponse.json({ id: result[0].id });
 }
 

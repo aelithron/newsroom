@@ -1,0 +1,29 @@
+import { auth } from "@/utils/auth";
+import { db } from "@/utils/db";
+import { articleTable } from "@/utils/schema/main";
+import { NextRequest, NextResponse } from "next/server";
+
+export async function POST(req: NextRequest) {
+  const session = await auth.api.getSession({ headers: req.headers });
+  if (!session) return NextResponse.json({ error: "unauthorized", message: "You aren't authenticated! Please pass your auth cookies." }, { status: 401 });
+  let body;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "malformed", message: "Your request body isn't properly formatted JSON!" }, { status: 400 });
+  }
+  if (!body.paperID || Number.isNaN(parseInt(body.paperID))) return NextResponse.json({ error: "invalid_paper", message: "Your paper ID is missing/invalid!" }, { status: 400 });
+  if (!body.title || (body.title as string).trim().length < 1) return NextResponse.json({ error: "invalid_title", message: "Your article's title is missing/invalid!" }, { status: 400 });
+  const paper = await db.query.paperTable.findFirst({ where: { id: parseInt(body.paperID) }, with: { staff: true } });
+  if (!paper || !paper.staff.find((e) => e.userID === session.user.id)) return NextResponse.json({ error: "not_found", message: "Either that paper ID doesn't exist, or you don't have permission to access it." }, { status: 404 });
+  if (!["manager", "writer"].includes(paper.staff.find((e) => e.userID === session.user.id)!.role)) return NextResponse.json({ error: "no_permission", message: "You don't have permission on this paper to do this." }, { status: 403 });
+  if (session.user.readOnly) return NextResponse.json({ error: "read_only", message: "Your account was made read-only by a global admin, and thus cannot do this." }, { status: 403 });
+  let assignee: { id: string, role: string | null, staff: { paperID: number, role: "manager" | "writer" | "reader" }[] } | undefined = undefined;
+  if (body.assigned && (body.assigned as string).trim().length >= 1) {
+    assignee = await db.query.user.findFirst({ where: { id: (body.assigned as string).trim() }, with: { staff: true } });
+    if (!assignee || !assignee.staff.find((s) => s.paperID === parseInt(body.paperID))) return NextResponse.json({ error: "not_found_assigned", message: "The user you assigned either doesn't exist, or isn't a member of this paper." }, { status: 404 });
+    if (!["manager", "writer"].includes((assignee.staff.find((s) => s.paperID === parseInt(body.paperID)) || { role: "reader" }).role)) return NextResponse.json({ error: "no_permission_assigned", message: "The user you assigned is not a manager or writer on this paper, and thus cannot be assigned to articles." }, { status: 400 });
+  }
+  const result = await db.insert(articleTable).values({ paperID: parseInt(body.paperID), title: (body.title as string).trim(), assigned: (assignee ? assignee.id : undefined) }).returning({ id: articleTable.id });
+  return NextResponse.json({ id: result[0].id });
+}
