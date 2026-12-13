@@ -29,7 +29,7 @@ export default function Page() {
 async function CreatePaperButton() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session || session.user.readOnly) return null;
-  return (<Link href={"/paper/create"} className="hover:text-sky-500 bg-slate-300 dark:bg-slate-800 w-fit mx-auto md:mx-0 py-1 px-2 rounded-xl"><FontAwesomeIcon icon={faPlus} /> Create</Link>);
+  return (<Link href={"/paper/create"} className="hover:text-sky-500 bg-violet-300 dark:bg-violet-800 w-fit mx-auto md:mx-0 py-1 px-2 rounded-xl"><FontAwesomeIcon icon={faPlus} /> Create</Link>);
 }
 
 async function Papers() {

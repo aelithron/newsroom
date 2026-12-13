@@ -2,13 +2,14 @@ import { BackButton, ItemNotFound, Loader, PaperNotFound } from "@/app/ui.module
 import { auth } from "@/utils/auth";
 import { db } from "@/utils/db";
 import { user } from "@/utils/schema/auth";
-import { faFileLines, faUser } from "@fortawesome/free-solid-svg-icons";
+import { faFileLines, faPencil, faUser } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { eq } from "drizzle-orm";
 import { Metadata } from "next";
 import { headers } from "next/headers";
 import { Suspense } from "react";
 import crypto from "crypto";
+import Link from "next/link";
 
 export const metadata: Metadata = { title: "Article" };
 export default async function Page({ params }: { params: Promise<{ id: string, articleID: string }> }) {
@@ -42,6 +43,7 @@ async function ArticleView({ params }: { params: Promise<{ id: string, articleID
         <h1 className="font-semibold text-2xl"><FontAwesomeIcon icon={faFileLines} /> Article</h1>
         <h2 className="text-xl pl-1 hidden md:block">-</h2>
         <h2 className="text-xl italic">{paper.name}</h2>
+        {(["manager", "writer"].includes((paper.staff.find((s) => s.userID === session.user.id) || { role: "reader"}).role) && !session.user.readOnly) && <Link href={`/paper/${paper.id}/articles/edit/${article.id}`} className="hover:text-sky-500 bg-violet-300 dark:bg-violet-800 px-2 py-1 rounded-lg ml-2"><FontAwesomeIcon icon={faPencil} /> Edit</Link>}
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <div className="flex flex-col gap-1 rounded-lg p-2 bg-slate-300 dark:bg-slate-800">

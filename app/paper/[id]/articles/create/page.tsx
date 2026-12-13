@@ -24,13 +24,13 @@ async function CreateArticlePage({ params }: { params: Promise<{ id: string }> }
   if (!["manager", "writer"].includes(paper.staff.find((e) => e.userID === session.user.id)!.role) || session.user.readOnly) return (<NoPermission backLink={`/paper/${(await params).id}/articles`} />);
   return (
     <div className="flex flex-col gap-2">
-      <BackButton link={`/paper/${(await params).id}/articles`} />
+      <BackButton link={`/paper/${paper.id}/articles`} />
       <div className="flex flex-col md:flex-row gap-1 align-middle items-center">
         <h1 className="font-semibold text-2xl"><FontAwesomeIcon icon={faFileCirclePlus} /> Create Article</h1>
         <h2 className="text-xl pl-1 hidden md:block">-</h2>
         <h2 className="text-xl italic">{paper.name}</h2>
       </div>
-      <CreateArticleForm paperID={(await params).id} memberships={paper.memberships.filter((user) => ["manager", "writer"].includes((paper.staff.find((s) => s.userID === user.id) || { role: "reader" }).role))} />
+      <CreateArticleForm paperID={paper.id} memberships={paper.memberships.filter((user) => ["manager", "writer"].includes((paper.staff.find((s) => s.userID === user.id) || { role: "reader" }).role))} />
     </div>
   );
 }

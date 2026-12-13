@@ -5,7 +5,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter } from "next/navigation";
 import { SubmitEvent, useState } from "react";
 
-export default function CreateArticleForm({ paperID, memberships }: { paperID: string, memberships: { name: string, id: string }[] }) {
+export default function CreateArticleForm({ paperID, memberships }: { paperID: number, memberships: { name: string, id: string }[] }) {
   const router = useRouter();
   const [title, setTitle] = useState<string>("");
   const [assigned, setAssigned] = useState<string>("");
@@ -18,7 +18,7 @@ export default function CreateArticleForm({ paperID, memberships }: { paperID: s
       return;
     }
     try {
-      const res = await fetch("/api/articles", { method: "POST", body: JSON.stringify({ paperID, title, mode, assigned: (assigned.trim().length > 1 ? assigned.trim() : undefined) }) });
+      const res = await fetch("/api/articles", { method: "POST", body: JSON.stringify({ paperID, title: title.trim(), mode, assigned: (assigned.trim().length >= 1 ? assigned.trim() : undefined) }) });
       body = await res.json();
     } catch (e) {
       console.error(`Error creating article!\n${e}`);
