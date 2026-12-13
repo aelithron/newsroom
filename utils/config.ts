@@ -4,7 +4,12 @@ import { fileURLToPath } from "url";
 import * as z from "zod"; 
 import yaml from "yaml";
  
-const Config = z.strictObject({ 
+const Config = z.strictObject({
+  lengthLimits: z.strictObject({
+    names: z.number().positive().default(128),
+    titles: z.number().positive().default(256),
+    contents: z.number().positive().default(4096)
+  }),
   terms: z.string().nullable(),
   privacyPolicy: z.string().nullable()
 });

@@ -1,4 +1,5 @@
 import { auth } from "@/utils/auth";
+import { loadConfig } from "@/utils/config";
 import { db } from "@/utils/db";
 import { interviewQuestionTable } from "@/utils/schema/main";
 import { and, eq } from "drizzle-orm";
@@ -15,6 +16,8 @@ export async function POST(req: NextRequest) {
   }
   if (!body.question || (body.question as string).trim().length < 1) return NextResponse.json({ error: "invalid_question", message: "Your question is missing/invalid!" }, { status: 400 });
   if (!body.paperID || Number.isNaN(parseInt(body.paperID))) return NextResponse.json({ error: "invalid_paper", message: "Your paper ID is missing/invalid!" }, { status: 400 });
+  const config = await loadConfig();
+  if ((body.question as string).trim().length > config.lengthLimits.titles) return NextResponse.json({ error: "question_too_large", message: `Your question is too long! It can be a maximum of ${config.lengthLimits.titles} characters, you are using ${(body.question as string).trim().length}.` }, { status: 422 });
   const paper = await db.query.paperTable.findFirst({ where: { id: parseInt(body.paperID) }, with: { staff: true } });
   if (!paper || !paper.staff.find((e) => e.userID === session.user.id)) return NextResponse.json({ error: "not_found", message: "Either that paper ID doesn't exist, or you don't have permission to access it." }, { status: 404 });
   if (!["manager", "writer"].includes(paper.staff.find((e) => e.userID === session.user.id)!.role)) return NextResponse.json({ error: "no_permission", message: "You don't have permission on this paper to do this." }, { status: 403 });
@@ -34,6 +37,8 @@ export async function PATCH(req: NextRequest) {
   }
   if (!body.paperID || Number.isNaN(parseInt(body.paperID))) return NextResponse.json({ error: "invalid_paper", message: "Your paper ID is missing/invalid!" }, { status: 400 });
   if (!body.questionID || Number.isNaN(parseInt(body.questionID))) return NextResponse.json({ error: "invalid_question", message: "Your question ID is missing/invalid!" }, { status: 400 });
+  const config = await loadConfig();
+  if ((body.question as string).trim().length > config.lengthLimits.titles) return NextResponse.json({ error: "question_too_large", message: `Your question is too long! It can be a maximum of ${config.lengthLimits.titles} characters, you are using ${(body.question as string).trim().length}.` }, { status: 422 });
   const paper = await db.query.paperTable.findFirst({ where: { id: parseInt(body.paperID) }, with: { staff: true, questions: true } });
   if (!paper || !paper.staff.find((e) => e.userID === session.user.id)) return NextResponse.json({ error: "not_found", message: "Either that paper ID doesn't exist, or you don't have permission to access it." }, { status: 404 });
   if (!["manager", "writer"].includes(paper.staff.find((e) => e.userID === session.user.id)!.role)) return NextResponse.json({ error: "no_permission", message: "You don't have permission on this paper to do this." }, { status: 403 });

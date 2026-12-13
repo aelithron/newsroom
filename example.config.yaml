@@ -1,5 +1,15 @@
 # Newsroom configuration file
 
+# Character limits for different things.
+# All of these must be positive integers.
+lengthLimits:
+  # User display names, interview names
+  names: 128
+  # Paper names, article titles, interview questions
+  titles: 256
+  # Interview response contents (per response)
+  contents: 4096
+
 # Terms and conditions for this instance.
 # You can use CommonMark markdown to format this (https://commonmark.org/help).
 terms: null
