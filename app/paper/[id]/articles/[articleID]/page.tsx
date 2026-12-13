@@ -1,11 +1,14 @@
 import { BackButton, ItemNotFound, Loader, PaperNotFound } from "@/app/ui.module";
 import { auth } from "@/utils/auth";
 import { db } from "@/utils/db";
-import { faFileLines } from "@fortawesome/free-solid-svg-icons";
+import { user } from "@/utils/schema/auth";
+import { faFileLines, faUser } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { eq } from "drizzle-orm";
 import { Metadata } from "next";
 import { headers } from "next/headers";
 import { Suspense } from "react";
+import crypto from "crypto";
 
 export const metadata: Metadata = { title: "Article" };
 export default async function Page({ params }: { params: Promise<{ id: string, articleID: string }> }) {
@@ -23,6 +26,15 @@ async function ArticleView({ params }: { params: Promise<{ id: string, articleID
   const articleID = parseInt((await params).articleID);
   const article = paper.articles.find((a) => a.id === articleID);
   if (!article) return (<ItemNotFound item="Article" backLink={`/paper/${(await params).id}/articles`} />);
+  let assigned: { id: string, name: string, image: string | null, email: string } | undefined = undefined;
+  let assignedGravatar: string | undefined = undefined;
+  if (article.assigned) {
+    const query = await db.select().from(user).where(eq(user.id, article.assigned)).limit(1);
+    if (query && query.length >= 1) {
+      assigned = query[0];
+      assignedGravatar = `https://gravatar.com/avatar/${crypto.createHash("sha256").update(assigned.email.toLowerCase().trim()).digest("hex")}?d=initials&initials=${assigned.name.split(" ").map((a) => a.substring(0, 1)).join("")}`;
+    }
+  }
   return (
     <div className="flex flex-col gap-2">
       <BackButton link={`/paper/${(await params).id}/articles`} className="mb-2" />
@@ -31,8 +43,19 @@ async function ArticleView({ params }: { params: Promise<{ id: string, articleID
         <h2 className="text-xl pl-1 hidden md:block">-</h2>
         <h2 className="text-xl italic">{paper.name}</h2>
       </div>
-      <h1 className="text-xl font-semibold text-center md:text-start mt-1">Title: {article.title}</h1>
-      <p>Assigned to: {article.assigned ? article.assigned : "No Assignee"}</p>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="flex flex-col gap-1 rounded-lg p-2 bg-slate-300 dark:bg-slate-800">
+          <h1 className="text-xl text-center md:text-start mt-1"><FontAwesomeIcon icon={faFileLines} /> <b>Title:</b> {article.title}</h1>
+          <div className="flex items-center gap-1 text-lg">
+            <p><FontAwesomeIcon icon={faUser} /> Assigned to:</p>
+            {assigned ? <div className="flex gap-1 items-center">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={assigned.image || assignedGravatar} alt="User profile picture" width={25} height={25} className="rounded-lg mx-0.5" />
+              <p>{assigned.name}</p>
+            </div> : <p>No Assignee</p>}
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
