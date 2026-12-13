@@ -1,4 +1,5 @@
 import { auth } from "@/utils/auth";
+import { loadConfig } from "@/utils/config";
 import { db } from "@/utils/db";
 import { inviteTable } from "@/utils/schema/main";
 import { and, eq } from "drizzle-orm";
@@ -13,8 +14,10 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json({ error: "malformed", message: "Your request body isn't properly formatted JSON!" }, { status: 400 });
   }
+  const config = await loadConfig();
   if (!body.paperID || Number.isNaN(parseInt(body.paperID))) return NextResponse.json({ error: "invalid_paper", message: "Your paper ID is missing/invalid!" }, { status: 400 });
   if (!body.email || (body.email as string).trim().length < 1) return NextResponse.json({ error: "invalid_email", message: "Your request's email is missing/invalid!" }, { status: 400 });
+  if ((body.email as string).trim().length > config.lengthLimits.emails) return NextResponse.json({ error: "email_too_large", message: `Your invited email address is too long! It can be a maximum of ${config.lengthLimits.emails} characters, you are using ${(body.email as string).trim().length}.` }, { status: 422 });
   if (!body.role || !["manager", "writer", "reader"].includes((body.role as string).trim())) return NextResponse.json({ error: "invalid_role", message: "Your request's role is missing/invalid!" }, { status: 400 });
   const paper = await db.query.paperTable.findFirst({ where: { id: parseInt(body.paperID) }, with: { staff: true, memberships: true, invites: true } });
   if (!paper || !paper.staff.find((e) => e.userID === session.user.id)) return NextResponse.json({ error: "not_found", message: "Either that paper ID doesn't exist, or you don't have permission to access it." }, { status: 404 });

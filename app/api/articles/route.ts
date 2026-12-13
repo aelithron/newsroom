@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
   if (!body.title || (body.title as string).trim().length < 1) return NextResponse.json({ error: "invalid_title", message: "Your article's title is missing/invalid!" }, { status: 400 });
   const config = await loadConfig();
   if ((body.title as string).trim().length > config.lengthLimits.titles) return NextResponse.json({ error: "title_too_large", message: `Your title is too long! It can be a maximum of ${config.lengthLimits.titles} characters, you are using ${(body.title as string).trim().length}.` }, { status: 422 });
-  const paper = await db.query.paperTable.findFirst({ where: { id: parseInt(body.paperID) }, with: { staff: true } })
+  const paper = await db.query.paperTable.findFirst({ where: { id: parseInt(body.paperID) }, with: { staff: true } });
   if (!paper || !paper.staff.find((e) => e.userID === session.user.id)) return NextResponse.json({ error: "not_found", message: "Either that paper ID doesn't exist, or you don't have permission to access it." }, { status: 404 });
   if (!["manager", "writer"].includes(paper.staff.find((e) => e.userID === session.user.id)!.role)) return NextResponse.json({ error: "no_permission", message: "You don't have permission on this paper to do this." }, { status: 403 });
   if (session.user.readOnly) return NextResponse.json({ error: "read_only", message: "Your account was made read-only by a global admin, and thus cannot do this." }, { status: 403 });

@@ -19,12 +19,12 @@ export default function CreateArticleForm({ paperID, memberships }: { paperID: s
       const res = await fetch("/api/articles", { method: "POST", body: JSON.stringify({ paperID, title, assigned: (assigned.trim().length > 1 ? assigned.trim() : undefined) }) });
       body = await res.json();
     } catch (e) {
-      console.error(`Error saving interview!\n${e}`);
-      alert(`Error saving interview: unknown (check browser console)`);
+      console.error(`Error creating article!\n${e}`);
+      alert(`Error creating article: unknown (check browser console)`);
       return;
     }
     if (body.error) {
-      alert(`Error saving interview: ${body.message} (${body.error})`);
+      alert(`Error creating article: ${body.message} (${body.error})`);
       return;
     }
     router.push(`/paper/${paperID}/articles/${body.id}`);

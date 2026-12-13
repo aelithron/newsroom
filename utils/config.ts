@@ -8,6 +8,7 @@ const Config = z.strictObject({
   lengthLimits: z.strictObject({
     names: z.number().positive().default(128),
     titles: z.number().positive().default(256),
+    emails: z.number().positive().default(320),
     contents: z.number().positive().default(4096)
   }),
   terms: z.string().nullable(),
