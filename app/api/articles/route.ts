@@ -15,6 +15,7 @@ export async function POST(req: NextRequest) {
   }
   if (!body.paperID || Number.isNaN(parseInt(body.paperID))) return NextResponse.json({ error: "invalid_paper", message: "Your paper ID is missing/invalid!" }, { status: 400 });
   if (!body.title || (body.title as string).trim().length < 1) return NextResponse.json({ error: "invalid_title", message: "Your article's title is missing/invalid!" }, { status: 400 });
+  if (!body.mode || ["plain", "gdocs"].includes((body.mode as string).trim())) return NextResponse.json({ error: "invalid_mode", message: "Your article mode is missing/invalid!" }, { status: 400 });
   const config = await loadConfig();
   if ((body.title as string).trim().length > config.lengthLimits.titles) return NextResponse.json({ error: "title_too_large", message: `Your title is too long! It can be a maximum of ${config.lengthLimits.titles} characters, you are using ${(body.title as string).trim().length}.` }, { status: 422 });
   const paper = await db.query.paperTable.findFirst({ where: { id: parseInt(body.paperID) }, with: { staff: true } });
@@ -27,6 +28,6 @@ export async function POST(req: NextRequest) {
     if (!assignee || !assignee.staff.find((s) => s.paperID === parseInt(body.paperID))) return NextResponse.json({ error: "not_found_assigned", message: "The user you assigned either doesn't exist, or isn't a member of this paper." }, { status: 404 });
     if (!["manager", "writer"].includes((assignee.staff.find((s) => s.paperID === parseInt(body.paperID)) || { role: "reader" }).role)) return NextResponse.json({ error: "no_permission_assigned", message: "The user you assigned is not a manager or writer on this paper, and thus cannot be assigned to articles." }, { status: 400 });
   }
-  const result = await db.insert(articleTable).values({ paperID: parseInt(body.paperID), title: (body.title as string).trim(), assigned: (assignee ? assignee.id : undefined) }).returning({ id: articleTable.id });
+  const result = await db.insert(articleTable).values({ paperID: parseInt(body.paperID), title: (body.title as string).trim(), assigned: (assignee ? assignee.id : undefined), mode: (body.mode as string).trim() as "plain" | "gdocs" }).returning({ id: articleTable.id });
   return NextResponse.json({ id: result[0].id });
 }

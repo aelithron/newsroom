@@ -1,10 +1,11 @@
-import { integer, text, jsonb, pgTable, primaryKey, boolean, timestamp, pgEnum } from "drizzle-orm/pg-core";
+import { integer, text, jsonb, pgTable, primaryKey, boolean, timestamp, pgEnum, varchar } from "drizzle-orm/pg-core";
 import { user } from "./auth";
 import { defineRelationsPart } from "drizzle-orm";
 
 export const paperTable = pgTable("papers", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
   name: text().notNull(),
+  creator: text().references(() => user.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at", { mode: "date", withTimezone: true }).notNull().defaultNow()
 });
 
@@ -43,12 +44,15 @@ export const interviewTable = pgTable("interviews", {
   createdAt: timestamp("created_at", { mode: "date", withTimezone: true }).notNull().defaultNow()
 });
 
+export const articleMode = pgEnum("article_mode", ["plain", "gdocs"]);
 export const articleTable = pgTable("articles", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
   paperID: integer("paper_id").notNull().references(() => paperTable.id, { onDelete: "cascade" }),
   title: text().notNull(),
   createdAt: timestamp("created_at", { mode: "date", withTimezone: true }).notNull().defaultNow(),
-  assigned: text().references(() => user.id, { onDelete: "set null" })
+  assigned: text().references(() => user.id, { onDelete: "set null" }),
+  mode: articleMode().notNull().default("plain"),
+  googleDocsID: varchar("google_docs_id", { length: 255 })
 });
 
 export const relations = defineRelationsPart({ staffTable, paperTable, articleTable, interviewTable, interviewQuestionTable, inviteTable, user }, (r) => ({
