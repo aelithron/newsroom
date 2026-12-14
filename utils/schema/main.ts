@@ -52,6 +52,7 @@ export const articleTable = pgTable("articles", {
   createdAt: timestamp("created_at", { mode: "date", withTimezone: true }).notNull().defaultNow(),
   assigned: text().references(() => user.id, { onDelete: "set null" }),
   mode: articleMode().notNull().default("plain"),
+  body: text(),
   googleDocsID: varchar("google_docs_id", { length: 255 })
 });
 

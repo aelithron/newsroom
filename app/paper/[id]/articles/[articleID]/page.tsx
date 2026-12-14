@@ -2,7 +2,7 @@ import { BackButton, ItemNotFound, Loader, PaperNotFound } from "@/app/ui.module
 import { auth } from "@/utils/auth";
 import { db } from "@/utils/db";
 import { user } from "@/utils/schema/auth";
-import { faFileLines, faPencil, faUser } from "@fortawesome/free-solid-svg-icons";
+import { faEye, faFileLines, faPencil, faUser } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { eq } from "drizzle-orm";
 import { Metadata } from "next";
@@ -10,6 +10,7 @@ import { headers } from "next/headers";
 import { Suspense } from "react";
 import crypto from "crypto";
 import Link from "next/link";
+import Markdown from "react-markdown";
 
 export const metadata: Metadata = { title: "Article" };
 export default async function Page({ params }: { params: Promise<{ id: string, articleID: string }> }) {
@@ -57,7 +58,36 @@ async function ArticleView({ params }: { params: Promise<{ id: string, articleID
             </div> : <p>No Assignee</p>}
           </div>
         </div>
+        <div className="flex flex-col gap-2 lg:col-span-2">
+          <h1 className="text-xl font-semibold"><FontAwesomeIcon icon={faEye} /> Preview</h1>
+          <ArticlePreview article={article} />
+        </div>
       </div>
     </div>
-  )
+  );
+}
+
+function ArticlePreview({ article }: { article: { id: number, mode: "plain" | "markdown" | "gdocs", body: string | null, googleDocsID: string | null } }) {
+  switch (article.mode) {
+    case "plain":
+      return (
+        <div className="wrap-break-word">
+          {article.body}
+        </div>
+      );
+    case "markdown":
+      return (
+        <div>
+          <Markdown>{article.body}</Markdown>
+        </div>
+      );
+    case "gdocs":
+      return (
+        <div>
+
+        </div>
+      );
+    default:
+      return null;
+  }
 }
