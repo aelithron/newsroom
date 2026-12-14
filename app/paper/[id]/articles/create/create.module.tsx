@@ -1,5 +1,5 @@
 "use client";
-import { faGoogleDrive } from "@fortawesome/free-brands-svg-icons";
+import { faGoogleDrive, faMarkdown } from "@fortawesome/free-brands-svg-icons";
 import { faFileCirclePlus, faPencil } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter } from "next/navigation";
@@ -9,7 +9,7 @@ export default function CreateArticleForm({ paperID, memberships }: { paperID: n
   const router = useRouter();
   const [title, setTitle] = useState<string>("");
   const [assigned, setAssigned] = useState<string>("");
-  const [mode, setMode] = useState<"plain" | "gdocs">("plain");
+  const [mode, setMode] = useState<"plain" | "markdown" | "gdocs">("plain");
   async function handleSubmit(e: SubmitEvent) {
     e.preventDefault();
     let body;
@@ -48,6 +48,7 @@ export default function CreateArticleForm({ paperID, memberships }: { paperID: n
         <label className="font-semibold justify-between flex w-81"><p>Writing Mode</p> <p className="text-red-400">*</p></label>
         <div className="flex gap-2">
           <button type="button" onClick={() => setMode("plain")} className={`hover:text-sky-500 px-2 py-1 rounded-lg ${mode === "plain" ? "bg-violet-300 dark:bg-violet-900" : "bg-violet-200 dark:bg-violet-950"}`}><FontAwesomeIcon icon={faPencil} /> Plain Text</button>
+          <button type="button" onClick={() => setMode("markdown")} className={`hover:text-sky-500 px-2 py-1 rounded-lg ${mode === "markdown" ? "bg-violet-300 dark:bg-violet-900" : "bg-violet-200 dark:bg-violet-950"}`}><FontAwesomeIcon icon={faMarkdown} /> Markdown</button>
           <button type="button" onClick={() => setMode("gdocs")} className={`hover:text-sky-500 px-2 py-1 rounded-lg ${mode === "gdocs" ? "bg-violet-300 dark:bg-violet-900" : "bg-violet-200 dark:bg-violet-950"}`}><FontAwesomeIcon icon={faGoogleDrive} /> Google Docs</button>
         </div>
       </div>

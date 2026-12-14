@@ -1,15 +1,15 @@
 "use client";
-import { faGoogleDrive } from "@fortawesome/free-brands-svg-icons";
+import { faGoogleDrive, faMarkdown } from "@fortawesome/free-brands-svg-icons";
 import { faPencil, faSave } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter } from "next/navigation";
 import { type SubmitEvent, useState } from "react";
 
-export default function ArticleEditor({ paperID, memberships, article }: { paperID: number, memberships: { id: string, name: string }[], article: { id: number, title: string, mode: "plain" | "gdocs", assigned: string | null } }) {
+export default function ArticleEditor({ paperID, memberships, article }: { paperID: number, memberships: { id: string, name: string }[], article: { id: number, title: string, mode: "plain" | "markdown" | "gdocs", assigned: string | null } }) {
   const router = useRouter();
   const [title, setTitle] = useState<string>(article.title);
   const [assigned, setAssigned] = useState<string>(article.assigned || "");
-  const [mode, setMode] = useState<"plain" | "gdocs">(article.mode);
+  const [mode, setMode] = useState<"plain" | "markdown" | "gdocs">(article.mode);
   async function handleSubmit(e: SubmitEvent) {
     e.preventDefault();
     let body;
@@ -48,6 +48,7 @@ export default function ArticleEditor({ paperID, memberships, article }: { paper
         <label className="font-semibold justify-between flex w-81"><p>Writing Mode</p> <p className="text-red-400">*</p></label>
         <div className="flex gap-2">
           <button type="button" onClick={() => setMode("plain")} className={`hover:text-sky-500 px-2 py-1 rounded-lg ${mode === "plain" ? "bg-violet-300 dark:bg-violet-900" : "bg-violet-200 dark:bg-violet-950"}`}><FontAwesomeIcon icon={faPencil} /> Plain Text</button>
+          <button type="button" onClick={() => setMode("markdown")} className={`hover:text-sky-500 px-2 py-1 rounded-lg ${mode === "markdown" ? "bg-violet-300 dark:bg-violet-900" : "bg-violet-200 dark:bg-violet-950"}`}><FontAwesomeIcon icon={faMarkdown} /> Markdown</button>
           <button type="button" onClick={() => setMode("gdocs")} className={`hover:text-sky-500 px-2 py-1 rounded-lg ${mode === "gdocs" ? "bg-violet-300 dark:bg-violet-900" : "bg-violet-200 dark:bg-violet-950"}`}><FontAwesomeIcon icon={faGoogleDrive} /> Google Docs</button>
         </div>
       </div>
