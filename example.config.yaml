@@ -7,6 +7,8 @@ lengthLimits:
   names: 128
   # Paper names, article titles, interview questions
   titles: 256
+  # Email addresses, in authentication and invites
+  emails: 320
   # Interview response contents (per response)
   contents: 4096
 
