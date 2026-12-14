@@ -10,7 +10,7 @@ export default function ArticleEditor({ paperID, memberships, article }: { paper
   const [title, setTitle] = useState<string>(article.title);
   const [assigned, setAssigned] = useState<string>(article.assigned || "");
   const [mode, setMode] = useState<"plain" | "markdown" | "gdocs">(article.mode);
-  const [body, setBody] = useState<string>(article.body || "");
+  const [contents, setContents] = useState<string>(article.body || "");
   async function handleSubmit(e: SubmitEvent) {
     e.preventDefault();
     let body;
@@ -19,7 +19,7 @@ export default function ArticleEditor({ paperID, memberships, article }: { paper
       return;
     }
     try {
-      const res = await fetch("/api/articles", { method: "PATCH", body: JSON.stringify({ paperID, articleID: article.id, title: (title.trim() !== article.title.trim() ? title.trim() : undefined), mode: (mode !== article.mode ? mode : undefined), assigned: (assigned.trim() !== (article.assigned || "").trim() ? assigned.trim() : undefined) }) });
+      const res = await fetch("/api/articles", { method: "PATCH", body: JSON.stringify({ paperID, articleID: article.id, title: (title.trim() !== article.title.trim() ? title.trim() : undefined), mode: (mode !== article.mode ? mode : undefined), assigned: (assigned.trim() !== (article.assigned || "").trim() ? assigned.trim() : undefined), contents: (contents.trim() !== (article.body || "").trim() ? contents.trim() : undefined) }) });
       body = await res.json();
     } catch (e) {
       console.error(`Error editing article!\n${e}`);
@@ -59,10 +59,10 @@ export default function ArticleEditor({ paperID, memberships, article }: { paper
         </div>
         {["plain", "markdown"].includes(mode) && <div className="lg:col-span-2 gap-1 flex flex-col">
           <div className="flex flex-col md:flex-row gap-1 md:justify-between">
-            <label className="font-semibold">Article Body</label>
+            <label className="font-semibold">Article Content</label>
             {mode === "markdown" && <a href="https://commonmark.org/help" target="_blank" className="flex gap-1 items-center"><FontAwesomeIcon icon={faMarkdown} /> <i>Supports Markdown</i> - <p className="hover:text-sky-500 underline">Guide</p></a>}
           </div>
-          <textarea rows={7} className="bg-slate-300 dark:bg-slate-800 p-1 rounded-lg mt-1" value={body} onChange={(e) => setBody(e.target.value)} />
+          <textarea rows={7} className="bg-slate-300 dark:bg-slate-800 p-1 rounded-lg mt-1" value={contents} onChange={(e) => setContents(e.target.value)} />
         </div>}
       </div>
       <button type="submit" className={`md:hidden mt-4 px-2 py-1 rounded-lg bg-violet-300 dark:bg-violet-800 w-fit mx-auto md:mx-0 hover:text-sky-500`}><FontAwesomeIcon icon={faSave} /> Save Edits</button>

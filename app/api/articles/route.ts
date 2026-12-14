@@ -45,9 +45,11 @@ export async function PATCH(req: NextRequest) {
   if (!body.paperID || Number.isNaN(parseInt(body.paperID))) return NextResponse.json({ error: "invalid_paper", message: "Your paper ID is missing/invalid!" }, { status: 400 });
   if (!body.articleID || Number.isNaN(parseInt(body.articleID))) return NextResponse.json({ error: "invalid_article", message: "Your article ID is missing/invalid!" }, { status: 400 });
   if (body.title && ((body.title as string).trim().length < 1)) return NextResponse.json({ error: "invalid_title", message: "Your article title is invalid!" }, { status: 400 });
+  if (body.contents && ((body.contents as string).trim().length < 1)) return NextResponse.json({ error: "invalid_contents", message: "Your article contents are invalid!" }, { status: 400 });
   if (body.mode && !["plain", "markdown", "gdocs"].includes((body.mode as string).trim())) return NextResponse.json({ error: "invalid_mode", message: "Your article mode is invalid!" }, { status: 400 });
   const config = await loadConfig();
   if (body.title && (body.title as string).trim().length > config.lengthLimits.titles) return NextResponse.json({ error: "title_too_large", message: `Your title is too long! It can be a maximum of ${config.lengthLimits.titles} characters, you are using ${(body.title as string).trim().length}.` }, { status: 422 });
+  if (body.contents && (body.contents as string).trim().length > config.lengthLimits.contents) return NextResponse.json({ error: "contents_too_large", message: `Your article contents are too large! They can be a maximum of ${config.lengthLimits.contents} characters, you are using ${(body.contents as string).trim().length}.` }, { status: 422 });
   const paper = await db.query.paperTable.findFirst({ where: { id: parseInt(body.paperID) }, with: { staff: true } });
   if (!paper || !paper.staff.find((e) => e.userID === session.user.id)) return NextResponse.json({ error: "not_found", message: "Either that paper ID doesn't exist, or you don't have permission to access it." }, { status: 404 });
   if (!["manager", "writer"].includes(paper.staff.find((e) => e.userID === session.user.id)!.role)) return NextResponse.json({ error: "no_permission", message: "You don't have permission on this paper to do this." }, { status: 403 });
@@ -59,7 +61,7 @@ export async function PATCH(req: NextRequest) {
     if (!["manager", "writer"].includes((assignee.staff.find((s) => s.paperID === parseInt(body.paperID)) || { role: "reader" }).role)) return NextResponse.json({ error: "no_permission_assigned", message: "The user you assigned is not a manager or writer on this paper, and thus cannot be assigned to articles." }, { status: 400 });
   }
   if (body.assigned !== undefined && (body.assigned as string).trim().length < 1) assignee = null;
-  const changes = { title: ((body.title && (body.title as string).trim().length >= 1) ? (body.title as string).trim() : undefined), mode: ((body.mode && ["plain", "markdown", "gdocs"].includes((body.mode as string).trim())) ? (body.mode as string).trim() as "plain" | "markdown" | "gdocs" : undefined), assigned: (assignee ? assignee.id : assignee) };
+  const changes = { title: ((body.title && (body.title as string).trim().length >= 1) ? (body.title as string).trim() : undefined), mode: ((body.mode && ["plain", "markdown", "gdocs"].includes((body.mode as string).trim())) ? (body.mode as string).trim() as "plain" | "markdown" | "gdocs" : undefined), assigned: (assignee ? assignee.id : assignee), body: ((body.contents && (body.contents as string).trim().length >= 1) ? (body.contents as string).trim() : undefined) };
   if (Object.keys(changes).length < 1) return NextResponse.json({ success: true, message: "No changes were requested.", changeFlag: true });
   await db.update(articleTable).set(changes).where(and(eq(articleTable.id, parseInt(body.articleID)), eq(articleTable.paperID, parseInt(body.paperID))));
   return NextResponse.json({ success: true });

@@ -2,7 +2,7 @@ import { BackButton, ItemNotFound, Loader, PaperNotFound } from "@/app/ui.module
 import { auth } from "@/utils/auth";
 import { db } from "@/utils/db";
 import { user } from "@/utils/schema/auth";
-import { faEye, faFileLines, faPencil, faUser } from "@fortawesome/free-solid-svg-icons";
+import { faClock, faEye, faFileLines, faPencil, faUser } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { eq } from "drizzle-orm";
 import { Metadata } from "next";
@@ -11,6 +11,7 @@ import { Suspense } from "react";
 import crypto from "crypto";
 import Link from "next/link";
 import Markdown from "react-markdown";
+import { ClientTime } from "@/app/clientui.module";
 
 export const metadata: Metadata = { title: "Article" };
 export default async function Page({ params }: { params: Promise<{ id: string, articleID: string }> }) {
@@ -57,6 +58,7 @@ async function ArticleView({ params }: { params: Promise<{ id: string, articleID
               <p>{assigned.name}</p>
             </div> : <p>No Assignee</p>}
           </div>
+          <p className="text-lg"><FontAwesomeIcon icon={faClock} /> Created: <ClientTime date={article.createdAt} /></p>
         </div>
         <div className="flex flex-col gap-2 lg:col-span-2">
           <h1 className="text-xl font-semibold"><FontAwesomeIcon icon={faEye} /> Preview</h1>

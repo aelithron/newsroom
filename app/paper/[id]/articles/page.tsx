@@ -32,7 +32,7 @@ async function ArticleHome({ params }: { params: Promise<{ id: string }> }) {
       </div>
       {(["manager", "writer"].includes(paper.staff.find((e) => e.userID === session.user.id)!.role) && !session!.user.readOnly) && <Link href={`/paper/${(await params).id}/articles/create`} className="bg-violet-300 dark:bg-violet-800 px-2 py-1 rounded-lg w-fit mx-auto md:mx-0 hover:text-sky-500"><FontAwesomeIcon icon={faFileCirclePlus} /> Create Article</Link>}
       {paper.articles.length >= 1 && <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-2">
-        {paper.articles.map((article) => <ArticleCard key={article.id} article={article} memberships={paper.memberships} />)}
+        {paper.articles.sort((a, b) => { return b.createdAt.getTime() - a.createdAt.getTime() }).map((article) => <ArticleCard key={article.id} article={article} memberships={paper.memberships} />)}
       </div>}
       {paper.articles.length < 1 && <div className="text-center md:text-start text-lg">
         <p>This paper has no articles!</p>
