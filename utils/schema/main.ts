@@ -1,5 +1,5 @@
 import { integer, text, jsonb, pgTable, primaryKey, boolean, timestamp, pgEnum, varchar } from "drizzle-orm/pg-core";
-import { user } from "./auth";
+import { account, user } from "./auth";
 import { defineRelationsPart } from "drizzle-orm";
 
 export const paperTable = pgTable("papers", {
@@ -53,7 +53,9 @@ export const articleTable = pgTable("articles", {
   assigned: text().references(() => user.id, { onDelete: "set null" }),
   mode: articleMode().notNull().default("plain"),
   body: text(),
-  googleDocsID: varchar("google_docs_id", { length: 255 })
+  googleDocsAccount: text().references(() => account.id, { onDelete: "set null" }),
+  googleDocsID: varchar("google_docs_id", { length: 255 }),
+  googleDocsURL: text("google_docs_url")
 });
 
 export const relations = defineRelationsPart({ staffTable, paperTable, articleTable, interviewTable, interviewQuestionTable, inviteTable, user }, (r) => ({

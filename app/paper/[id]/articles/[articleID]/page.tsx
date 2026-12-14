@@ -67,21 +67,25 @@ async function ArticleView({ params }: { params: Promise<{ id: string, articleID
   );
 }
 
-function ArticlePreview({ article }: { article: { id: number, mode: "plain" | "markdown" | "gdocs", body: string | null, googleDocsID: string | null } }) {
+function ArticlePreview({ article }: { article: { id: number, mode: "plain" | "markdown" | "gdocs", body: string | null, googleDocsAccount: string | null, googleDocsID: string | null, googleDocsURL: string | null } }) {
   switch (article.mode) {
     case "plain":
+      if (!article.body || article.body.trim().length < 1) return (<p>This article doesn&apos;t have any content yet!</p>);
       return (
         <div className="wrap-break-word">
           {article.body}
         </div>
       );
     case "markdown":
+      if (!article.body || article.body.trim().length < 1) return (<p>This article doesn&apos;t have any content yet!</p>);
       return (
-        <div>
+        <div className="prose dark:prose-invert *:my-1 wrap-break-word">
           <Markdown>{article.body}</Markdown>
         </div>
       );
     case "gdocs":
+      if (!article.googleDocsID || article.googleDocsID.trim().length < 1) return (<p>This article isn&apos;t linked to a Google Docs file yet.</p>);
+      if (!article.googleDocsAccount || article.googleDocsAccount.trim().length < 1) return (<p>The Google Docs file for this article was owned by a now-deleted account. Please re-link the document.</p>);
       return (
         <div>
 
