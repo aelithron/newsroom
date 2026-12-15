@@ -5,6 +5,7 @@ import { faPencil, faSave, faSignOut } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter } from "next/navigation";
 import { type SubmitEvent, useEffect, useState } from "react";
+import { DrivePicker, DrivePickerDocsView } from "@googleworkspace/drive-picker-react";
 
 export default function ArticleEditor({ paperID, memberships, article, picker }: { paperID: number, memberships: { id: string, name: string }[], article: { id: number, title: string, mode: "plain" | "markdown" | "gdocs", assigned: string | null, body: string | null, googleDocsAccount: string | null, googleDocsID: string | null, googleDocsURL: string | null }, picker: { clientID?: string, appID?: string } }) {
   const router = useRouter();
@@ -65,7 +66,7 @@ export default function ArticleEditor({ paperID, memberships, article, picker }:
           </div>
           <textarea rows={7} className="bg-slate-300 dark:bg-slate-800 p-1 rounded-lg mt-1" value={contents} onChange={(e) => setContents(e.target.value)} />
         </div>}
-        {mode === "gdocs" && <PickGoogleDoc clientID={picker.clientID} appID={picker.appID} />}
+        {(mode === "gdocs" && !article.googleDocsURL) && <PickGoogleDoc clientID={picker.clientID} appID={picker.appID} />}
       </div>
       <button type="submit" className={`md:hidden mt-4 px-2 py-1 rounded-lg bg-violet-300 dark:bg-violet-800 w-fit mx-auto md:mx-0 hover:text-sky-500`}><FontAwesomeIcon icon={faSave} /> Save Edits</button>
     </form>
@@ -76,6 +77,8 @@ function PickGoogleDoc({ clientID, appID }: { clientID?: string, appID?: string 
   const router = useRouter();
   const [access, setAccess] = useState<string | null>(null);
   const [pickError, setPickError] = useState<"nolist" | "unlinked" | "notoken" | null>(null);
+  const [pickedID, setPickedID] = useState<string | null>(null);
+  const [openPicker, setOpenPicker] = useState<boolean>(false);
   useEffect(() => {
     async function getToken() {
       const list = await authClient.listAccounts();
@@ -97,6 +100,15 @@ function PickGoogleDoc({ clientID, appID }: { clientID?: string, appID?: string 
     }
     getToken();
   }, []);
+  async function handlePick(e: CustomEvent<{ docs: { id: string, url: string }[] }>) {
+    e.preventDefault();
+    setOpenPicker(false);
+    if (!e.detail.docs || e.detail.docs.length < 1) {
+      alert("You didn't select a file, please try again!");
+      return;
+    }
+    const file = e.detail.docs[0];
+  }
   async function signOutUser() {
     await authClient.signOut();
     router.push("/auth");
@@ -115,24 +127,28 @@ function PickGoogleDoc({ clientID, appID }: { clientID?: string, appID?: string 
         return (
           <div className="flex flex-col lg:col-span-2 text-center md:text-start">
             <p>You need to link your Google account to use Google Docs.</p>
-            
+
           </div>
         );
       case "notoken":
         return (
           <div className="flex flex-col lg:col-span-2 text-center md:text-start">
             <p>You need to re-link your Google account to use Google Docs.</p>
-            
+
           </div>
         );
       default:
         return (<p className="flex flex-col lg:col-span-2 text-center md:text-start">An unknown error occurred!</p>);
     }
   }
-  if (!access) return (<p className="flex flex-col lg:col-span-2 text-center md:text-start">Loading...</p>)
+  if (!access) return (<p className="flex flex-col lg:col-span-2 text-center md:text-start">Loading...</p>);
   return (
     <div>
-
+      <button type="button" onClick={() => setOpenPicker(true)} className="bg-violet-300 dark:bg-violet-800 py-1 px-2 rounded-lg hover:text-sky-500"><FontAwesomeIcon icon={faGoogleDrive} /> Select Google Doc</button>
+      {openPicker && <DrivePicker app-id={appID} client-id={clientID} oauth-token={access} title="Select an article to link into Newsroom" onPicked={handlePick}>
+        <DrivePickerDocsView mime-types="application/vnd.google-apps.document" owned-by-me="true" />
+        <DrivePickerDocsView mime-types="application/vnd.google-apps.document" />
+      </DrivePicker>}
     </div>
   );
 }
