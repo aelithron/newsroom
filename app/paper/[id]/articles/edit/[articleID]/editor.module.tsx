@@ -1,11 +1,12 @@
 "use client";
+import { authClient } from "@/utils/auth-client";
 import { faGoogleDrive, faMarkdown } from "@fortawesome/free-brands-svg-icons";
-import { faPencil, faSave } from "@fortawesome/free-solid-svg-icons";
+import { faPencil, faSave, faSignOut } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter } from "next/navigation";
-import { type SubmitEvent, useState } from "react";
+import { type SubmitEvent, useEffect, useState } from "react";
 
-export default function ArticleEditor({ paperID, memberships, article }: { paperID: number, memberships: { id: string, name: string }[], article: { id: number, title: string, mode: "plain" | "markdown" | "gdocs", assigned: string | null, body: string | null, googleDocsAccount: string | null, googleDocsID: string | null, googleDocsURL: string | null } }) {
+export default function ArticleEditor({ paperID, memberships, article, picker }: { paperID: number, memberships: { id: string, name: string }[], article: { id: number, title: string, mode: "plain" | "markdown" | "gdocs", assigned: string | null, body: string | null, googleDocsAccount: string | null, googleDocsID: string | null, googleDocsURL: string | null }, picker: { clientID?: string, appID?: string } }) {
   const router = useRouter();
   const [title, setTitle] = useState<string>(article.title);
   const [assigned, setAssigned] = useState<string>(article.assigned || "");
@@ -64,8 +65,74 @@ export default function ArticleEditor({ paperID, memberships, article }: { paper
           </div>
           <textarea rows={7} className="bg-slate-300 dark:bg-slate-800 p-1 rounded-lg mt-1" value={contents} onChange={(e) => setContents(e.target.value)} />
         </div>}
+        {mode === "gdocs" && <PickGoogleDoc clientID={picker.clientID} appID={picker.appID} />}
       </div>
       <button type="submit" className={`md:hidden mt-4 px-2 py-1 rounded-lg bg-violet-300 dark:bg-violet-800 w-fit mx-auto md:mx-0 hover:text-sky-500`}><FontAwesomeIcon icon={faSave} /> Save Edits</button>
     </form>
+  );
+}
+
+function PickGoogleDoc({ clientID, appID }: { clientID?: string, appID?: string }) {
+  const router = useRouter();
+  const [access, setAccess] = useState<string | null>(null);
+  const [pickError, setPickError] = useState<"nolist" | "unlinked" | "notoken" | null>(null);
+  useEffect(() => {
+    async function getToken() {
+      const list = await authClient.listAccounts();
+      if (!list || !list.data) {
+        setPickError("nolist");
+        return;
+      }
+      const account = list.data.find((acc) => acc.providerId === "google");
+      if (!account) {
+        setPickError("unlinked");
+        return;
+      }
+      const token = await authClient.getAccessToken({ accountId: account.id });
+      if (!token || !token.data || !token.data.scopes.includes("https://www.googleapis.com/auth/drive.file")) {
+        setPickError("notoken");
+        return;
+      }
+      setAccess(token.data.accessToken);
+    }
+    getToken();
+  }, []);
+  async function signOutUser() {
+    await authClient.signOut();
+    router.push("/auth");
+  }
+  if (!clientID || !appID) return (<p className="flex flex-col lg:col-span-2 text-center md:text-start">This Newsroom instance isn&apos;t configured for the Google Picker! Please ask a Global Admin to configure this.</p>);
+  if (pickError) {
+    switch (pickError) {
+      case "nolist":
+        return (
+          <div className="flex flex-col lg:col-span-2 text-center md:text-start">
+            <p>There was an error looking for your accounts! Sign out and back in, then try again.</p>
+            <button type="button" onClick={signOutUser} className="bg-red-300 dark:bg-red-600 p-1 rounded-lg w-fit mx-auto md:mx-0"><FontAwesomeIcon icon={faSignOut} /> Sign Out</button>
+          </div>
+        );
+      case "unlinked":
+        return (
+          <div className="flex flex-col lg:col-span-2 text-center md:text-start">
+            <p>You need to link your Google account to use Google Docs.</p>
+            
+          </div>
+        );
+      case "notoken":
+        return (
+          <div className="flex flex-col lg:col-span-2 text-center md:text-start">
+            <p>You need to re-link your Google account to use Google Docs.</p>
+            
+          </div>
+        );
+      default:
+        return (<p className="flex flex-col lg:col-span-2 text-center md:text-start">An unknown error occurred!</p>);
+    }
+  }
+  if (!access) return (<p className="flex flex-col lg:col-span-2 text-center md:text-start">Loading...</p>)
+  return (
+    <div>
+
+    </div>
   );
 }

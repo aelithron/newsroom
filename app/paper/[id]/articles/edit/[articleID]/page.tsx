@@ -33,7 +33,7 @@ async function ArticleEdit({ params }: { params: Promise<{ id: string, articleID
         <h2 className="text-xl pl-1 hidden md:block">-</h2>
         <h2 className="text-xl italic">{paper.name}</h2>
       </div>
-      <ArticleEditor paperID={paper.id} article={article} memberships={paper.memberships.filter((user) => ["manager", "writer"].includes((paper.staff.find((s) => s.userID === user.id) || { role: "reader" }).role))} />
+      <ArticleEditor paperID={paper.id} article={article} memberships={paper.memberships.filter((user) => ["manager", "writer"].includes((paper.staff.find((s) => s.userID === user.id) || { role: "reader" }).role))} picker={{ appID: process.env.GOOGLE_APP_ID, clientID: process.env.GOOGLE_CLIENT_ID }} />
     </div>
   );
 }

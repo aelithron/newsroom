@@ -75,7 +75,7 @@ function ArticlePreview({ article }: { article: { id: number, mode: "plain" | "m
       if (!article.body || article.body.trim().length < 1) return (<p>This article doesn&apos;t have any content yet!</p>);
       return (
         <div className="wrap-break-word">
-          {article.body}
+          {article.body.split("\n").map((line, i) => <p key={i}>{line}</p>)}
         </div>
       );
     case "markdown":
