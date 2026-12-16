@@ -24,7 +24,7 @@ export default async function Page({ params }: { params: Promise<{ id: string, a
 async function ArticleView({ params }: { params: Promise<{ id: string, articleID: string }> }) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return (<PaperNotFound />);
-  const paper = await db.query.paperTable.findFirst({ where: { id: parseInt((await params).id) }, with: { staff: true, articles: true } });
+  const paper = await db.query.paperTable.findFirst({ where: { id: parseInt((await params).id) }, with: { staff: true, articles: { with: { gdocs: true } } } });
   if (!paper || !paper.staff.find((a) => a.userID === session.user.id)) return (<PaperNotFound />);
   const articleID = parseInt((await params).articleID);
   const article = paper.articles.find((a) => a.id === articleID);
@@ -69,7 +69,7 @@ async function ArticleView({ params }: { params: Promise<{ id: string, articleID
   );
 }
 
-function ArticlePreview({ article }: { article: { id: number, mode: "plain" | "markdown" | "gdocs", body: string | null, googleDocsAccount: string | null, googleDocsID: string | null, googleDocsURL: string | null } }) {
+function ArticlePreview({ article }: { article: { id: number, mode: "plain" | "markdown" | "gdocs", body: string | null, gdocs: { docID: string, docURL: string, account: string }[] } }) {
   switch (article.mode) {
     case "plain":
       if (!article.body || article.body.trim().length < 1) return (<p>This article doesn&apos;t have any content yet!</p>);
@@ -86,11 +86,10 @@ function ArticlePreview({ article }: { article: { id: number, mode: "plain" | "m
         </div>
       );
     case "gdocs":
-      if (!article.googleDocsID || article.googleDocsID.trim().length < 1) return (<p>This article isn&apos;t linked to a Google Docs file yet.</p>);
-      if (!article.googleDocsAccount || article.googleDocsAccount.trim().length < 1) return (<p>The Google Docs file for this article was owned by a now-deleted account. Please re-link the document.</p>);
+      if (!article.gdocs || article.gdocs.length < 1) return (<p>This article isn&apos;t linked to a Google Docs file yet.</p>);
       return (
         <div>
-
+          {article.gdocs[0].docID}
         </div>
       );
     default:
