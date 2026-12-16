@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { type SubmitEvent, useEffect, useState } from "react";
 import { DrivePicker, DrivePickerDocsView } from "@googleworkspace/drive-picker-react";
 
-export default function ArticleEditor({ paperID, memberships, article, picker }: { paperID: number, memberships: { id: string, name: string }[], article: { id: number, title: string, mode: "plain" | "markdown" | "gdocs", assigned: string | null, body: string | null, googleDocsAccount: string | null, googleDocsID: string | null, googleDocsURL: string | null }, picker: { clientID?: string, appID?: string } }) {
+export default function ArticleEditor({ paperID, memberships, article, picker }: { paperID: number, memberships: { id: string, name: string }[], article: { id: number, title: string, mode: "plain" | "markdown" | "gdocs", assigned: string | null, body: string | null, gdocs: { docID: string, docURL: string, account: string }[] }, picker: { clientID?: string, appID?: string } }) {
   const router = useRouter();
   const [title, setTitle] = useState<string>(article.title);
   const [assigned, setAssigned] = useState<string>(article.assigned || "");
@@ -66,14 +66,14 @@ export default function ArticleEditor({ paperID, memberships, article, picker }:
           </div>
           <textarea rows={7} className="bg-slate-300 dark:bg-slate-800 p-1 rounded-lg mt-1" value={contents} onChange={(e) => setContents(e.target.value)} />
         </div>}
-        {(mode === "gdocs" && !article.googleDocsURL) && <PickGoogleDoc clientID={picker.clientID} appID={picker.appID} />}
+        {(mode === "gdocs" && article.gdocs.length < 1) && <PickGoogleDoc clientID={picker.clientID} appID={picker.appID} paperID={paperID} articleID={article.id} />}
       </div>
       <button type="submit" className={`md:hidden mt-4 px-2 py-1 rounded-lg bg-violet-300 dark:bg-violet-800 w-fit mx-auto md:mx-0 hover:text-sky-500`}><FontAwesomeIcon icon={faSave} /> Save Edits</button>
     </form>
   );
 }
 
-function PickGoogleDoc({ clientID, appID }: { clientID?: string, appID?: string }) {
+function PickGoogleDoc({ clientID, appID, paperID, articleID }: { clientID?: string, appID?: string, paperID: number, articleID: number }) {
   const router = useRouter();
   const [access, setAccess] = useState<string | null>(null);
   const [pickError, setPickError] = useState<"nolist" | "unlinked" | "notoken" | null>(null);
@@ -108,6 +108,20 @@ function PickGoogleDoc({ clientID, appID }: { clientID?: string, appID?: string 
       return;
     }
     const file = e.detail.docs[0];
+    let body;
+    try {
+      const res = await fetch("/api/articles/link/gdoc", { method: "PATCH", body: JSON.stringify({ paperID, articleID, docID: file.id }) });
+      body = await res.json();
+    } catch (e) {
+      console.error(`Error editing article!\n${e}`);
+      alert(`Error editing article: unknown (check browser console)`);
+      return;
+    }
+    if (body.error) {
+      alert(`Error editing article: ${body.message} (${body.error})`);
+      return;
+    }
+    router.push(`/paper/${paperID}/articles/${articleID}`);
   }
   async function signOutUser() {
     await authClient.signOut();

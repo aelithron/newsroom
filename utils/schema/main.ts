@@ -52,13 +52,22 @@ export const articleTable = pgTable("articles", {
   createdAt: timestamp("created_at", { mode: "date", withTimezone: true }).notNull().defaultNow(),
   assigned: text().references(() => user.id, { onDelete: "set null" }),
   mode: articleMode().notNull().default("plain"),
-  body: text(),
-  googleDocsAccount: text().references(() => account.id, { onDelete: "set null" }),
-  googleDocsID: varchar("google_docs_id", { length: 255 }),
-  googleDocsURL: text("google_docs_url")
+  body: text()
 });
 
-export const relations = defineRelationsPart({ staffTable, paperTable, articleTable, interviewTable, interviewQuestionTable, inviteTable, user }, (r) => ({
+export const articleInterviews = pgTable("article_interviews", {
+  articleID: integer().notNull().references(() => articleTable.id, { onDelete: "cascade" }),
+  interviewID: integer().notNull().references(() => interviewTable.id, { onDelete: "cascade" })
+}, (t) => [primaryKey({ columns: [t.articleID, t.interviewID] })]);
+
+export const articleGoogleDocs = pgTable("article_gdocs", {
+  articleID: integer().primaryKey().references(() => articleTable.id, { onDelete: "cascade" }),
+  account: text().notNull().references(() => account.id, { onDelete: "set null" }),
+  docID: varchar("google_docs_id", { length: 255 }).notNull(),
+  docURL: text("google_docs_url").notNull()
+});
+
+export const relations = defineRelationsPart({ staffTable, paperTable, articleTable, interviewTable, interviewQuestionTable, inviteTable, articleInterviews, articleGoogleDocs, account, user }, (r) => ({
   paperTable: {
     memberships: r.many.user({
       from: r.paperTable.id.through(r.staffTable.paperID),
@@ -127,12 +136,24 @@ export const relations = defineRelationsPart({ staffTable, paperTable, articleTa
     paper: r.one.paperTable({
       from: r.articleTable.paperID,
       to: r.paperTable.id
+    }),
+    interviews: r.one.interviewTable({
+      from: r.articleTable.id.through(r.articleInterviews.articleID),
+      to: r.interviewTable.id.through(r.articleInterviews.interviewID)
+    }),
+    gdocs: r.one.articleGoogleDocs({
+      from: r.articleTable.id,
+      to: r.articleGoogleDocs.articleID
     })
   },
   interviewTable: {
     paper: r.one.paperTable({
       from: r.interviewTable.paperID,
       to: r.paperTable.id
+    }),
+    articles: r.many.articleTable({
+      from: r.interviewTable.id.through(r.articleInterviews.articleID),
+      to: r.articleTable.id.through(r.articleInterviews.interviewID)
     })
   },
   interviewQuestionTable: {
@@ -140,5 +161,11 @@ export const relations = defineRelationsPart({ staffTable, paperTable, articleTa
       from: r.interviewQuestionTable.paperID,
       to: r.paperTable.id
     })
-  }
+  },
+  articleGoogleDocs: {
+    articles: r.one.articleTable({
+      from: r.articleGoogleDocs.articleID,
+      to: r.articleTable.id
+    })
+  },
 }));

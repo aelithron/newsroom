@@ -19,7 +19,7 @@ export default async function Page({ params }: { params: Promise<{ id: string, a
 async function ArticleEdit({ params }: { params: Promise<{ id: string, articleID: string }> }) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return (<PaperNotFound />);
-  const paper = await db.query.paperTable.findFirst({ where: { id: parseInt((await params).id) }, with: { staff: true, articles: true, memberships: true } });
+  const paper = await db.query.paperTable.findFirst({ where: { id: parseInt((await params).id) }, with: { staff: true, articles: { with: { gdocs: true } }, memberships: true } });
   if (!paper || !paper.staff.find((a) => a.userID === session.user.id)) return (<PaperNotFound />);
   if (!["manager", "writer"].includes(paper.staff.find((e) => e.userID === session.user.id)!.role) || session.user.readOnly) return (<NoPermission backLink={`/paper/${(await params).id}/articles`} />);
   const articleID = parseInt((await params).articleID);
