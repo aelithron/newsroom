@@ -67,6 +67,7 @@ export default function ArticleEditor({ paperID, memberships, article, picker }:
           <textarea rows={7} className="bg-slate-300 dark:bg-slate-800 p-1 rounded-lg mt-1" value={contents} onChange={(e) => setContents(e.target.value)} />
         </div>}
         {(mode === "gdocs" && article.gdocs.length < 1) && <PickGoogleDoc clientID={picker.clientID} appID={picker.appID} paperID={paperID} articleID={article.id} />}
+        {(mode === "gdocs" && article.gdocs.length >= 1) && <p>{article.gdocs[0].docID}</p>}
       </div>
       <button type="submit" className={`md:hidden mt-4 px-2 py-1 rounded-lg bg-violet-300 dark:bg-violet-800 w-fit mx-auto md:mx-0 hover:text-sky-500`}><FontAwesomeIcon icon={faSave} /> Save Edits</button>
     </form>

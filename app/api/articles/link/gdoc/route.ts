@@ -3,6 +3,7 @@ import { db } from "@/utils/db";
 import { articleGoogleDocs, articleTable } from "@/utils/schema/main";
 import { and, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
+import { google } from "googleapis";
 
 export async function PATCH(req: NextRequest) {
   const session = await auth.api.getSession({ headers: req.headers });
@@ -29,7 +30,15 @@ export async function PATCH(req: NextRequest) {
   if (!account) return NextResponse.json({ error: "no_google_link", message: "You haven't linked your Google account with Newsroom yet." }, { status: 400 });
   const token = await auth.api.getAccessToken({ headers: req.headers, body: { accountId: account.id } });
   if (!token.accessToken || !token.scopes.includes("https://www.googleapis.com/auth/drive.file")) return NextResponse.json({ error: "invalid_google_link", message: "You need to re-link your Google account with Newsroom." }, { status: 400 });
+  const googleAuth = new google.auth.OAuth2();
+  googleAuth.setCredentials({ access_token: token.accessToken });
+  let doc;
+  try {
+    doc = await google.docs({ version: "v1", auth: googleAuth }).documents.get({ documentId: (body.docID as string).trim() });
+  } catch {
+    return NextResponse.json({ error: "docs_issue", message: "The Google Docs file was not found, or couldn't be accessed." }, { status: 400 });
+  }
   await db.update(articleTable).set({ mode: "gdocs" }).where(and(eq(articleTable.id, parseInt(body.articleID)), eq(articleTable.paperID, parseInt(body.paperID))));
-  await db.insert(articleGoogleDocs).values({ articleID: parseInt(body.articleID), docID: (body.docID as string).trim(), docURL: "", account: account.id });
+  await db.insert(articleGoogleDocs).values({ articleID: parseInt(body.articleID), docID: doc.documentId, docURL: `https://docs.google.com/document/d/${doc.documentId}/edit`, account: account.id });
   return NextResponse.json({ success: true });
 }
