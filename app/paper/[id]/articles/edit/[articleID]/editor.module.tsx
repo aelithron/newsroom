@@ -130,6 +130,9 @@ function PickGoogleDoc({ clientID, appID, paperID, articleID }: { clientID?: str
     await authClient.signOut();
     router.push("/auth");
   }
+  async function linkGoogle() {
+    await authClient.linkSocial({ provider: "google", scopes: ["https://www.googleapis.com/auth/drive.file"], additionalParams: { prompt: "select_account consent", access_type: "offline" } });
+  }
   if (!clientID || !appID) return (<p className="flex flex-col lg:col-span-2 text-center md:text-start">This Newsroom instance isn&apos;t configured for the Google Picker! Please ask a Global Admin to configure this.</p>);
   if (pickError) {
     switch (pickError) {
@@ -144,14 +147,14 @@ function PickGoogleDoc({ clientID, appID, paperID, articleID }: { clientID?: str
         return (
           <div className="flex flex-col lg:col-span-2 text-center md:text-start">
             <p>You need to link your Google account to use Google Docs.</p>
-
+            <button type="button" onClick={linkGoogle} className="bg-violet-300 dark:bg-violet-600 p-1 rounded-lg w-fit mx-auto md:mx-0"><FontAwesomeIcon icon={faGoogleDrive} /> Link Google</button>
           </div>
         );
       case "notoken":
         return (
           <div className="flex flex-col lg:col-span-2 text-center md:text-start">
             <p>You need to re-link your Google account to use Google Docs.</p>
-
+            <button type="button" onClick={linkGoogle} className="bg-violet-300 dark:bg-violet-600 p-1 rounded-lg w-fit mx-auto md:mx-0"><FontAwesomeIcon icon={faGoogleDrive} /> Link Google</button>
           </div>
         );
       default:
