@@ -63,8 +63,7 @@ export const articleInterviews = pgTable("article_interviews", {
 export const articleGoogleDocs = pgTable("article_gdocs", {
   articleID: integer().primaryKey().references(() => articleTable.id, { onDelete: "cascade" }),
   account: text().notNull().references(() => account.id, { onDelete: "set null" }),
-  docID: varchar("google_docs_id", { length: 255 }).notNull(),
-  docURL: text("google_docs_url").notNull()
+  docID: varchar("google_docs_id", { length: 255 }).notNull()
 });
 
 export const relations = defineRelationsPart({ staffTable, paperTable, articleTable, interviewTable, interviewQuestionTable, inviteTable, articleInterviews, articleGoogleDocs, account, user }, (r) => ({

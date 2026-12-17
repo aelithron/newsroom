@@ -69,7 +69,7 @@ async function ArticleView({ params }: { params: Promise<{ id: string, articleID
   );
 }
 
-function ArticlePreview({ article }: { article: { id: number, mode: "plain" | "markdown" | "gdocs", body: string | null, gdocs: { docID: string, docURL: string, account: string }[] } }) {
+function ArticlePreview({ article }: { article: { id: number, mode: "plain" | "markdown" | "gdocs", body: string | null, gdocs: { docID: string, account: string } | null } }) {
   switch (article.mode) {
     case "plain":
       if (!article.body || article.body.trim().length < 1) return (<p>This article doesn&apos;t have any content yet!</p>);
@@ -86,10 +86,10 @@ function ArticlePreview({ article }: { article: { id: number, mode: "plain" | "m
         </div>
       );
     case "gdocs":
-      if (!article.gdocs || article.gdocs.length < 1) return (<p>This article isn&apos;t linked to a Google Docs file yet.</p>);
+      if (!article.gdocs) return (<p>This article isn&apos;t linked to a Google Docs file yet.</p>);
       return (
         <div>
-          {article.gdocs[0].docID}
+          {article.gdocs.docID}
         </div>
       );
     default:

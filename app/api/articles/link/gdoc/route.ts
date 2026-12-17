@@ -34,11 +34,14 @@ export async function PATCH(req: NextRequest) {
   googleAuth.setCredentials({ access_token: token.accessToken });
   let doc;
   try {
-    doc = await google.docs({ version: "v1", auth: googleAuth }).documents.get({ documentId: (body.docID as string).trim() });
-  } catch {
+    doc = (await google.drive({ version: "v3", auth: googleAuth }).files.get({ fileId: (body.docID as string).trim(), supportsAllDrives: true, fields: "id, mimeType, capabilities(canModifyContent)" })).data;
+  } catch (e) {
+    console.error(e);
     return NextResponse.json({ error: "docs_issue", message: "The Google Docs file was not found, or couldn't be accessed." }, { status: 400 });
   }
+  if (!doc.mimeType || doc.mimeType !== "application/vnd.google-apps.document") return NextResponse.json({ error: "not_google_doc", message: "The selected file isn't a Google Docs document." }, { status: 400 });
+  if (!doc.capabilities || !doc.capabilities.canModifyContent) return NextResponse.json({ error: "docs_no_edit", message: "You don't have write permission on that document! You can only link documents that you have Editor or Owner access on." }, { status: 403 });
   await db.update(articleTable).set({ mode: "gdocs" }).where(and(eq(articleTable.id, parseInt(body.articleID)), eq(articleTable.paperID, parseInt(body.paperID))));
-  await db.insert(articleGoogleDocs).values({ articleID: parseInt(body.articleID), docID: doc.documentId, docURL: `https://docs.google.com/document/d/${doc.documentId}/edit`, account: account.id });
+  await db.insert(articleGoogleDocs).values({ articleID: parseInt(body.articleID), docID: doc.id!, account: account.id });
   return NextResponse.json({ success: true });
 }

@@ -1,13 +1,13 @@
 "use client";
 import { authClient } from "@/utils/auth-client";
 import { faGoogleDrive, faMarkdown } from "@fortawesome/free-brands-svg-icons";
-import { faPencil, faSave, faSignOut } from "@fortawesome/free-solid-svg-icons";
+import { faArrowUpRightFromSquare, faPencil, faSave, faSignOut } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter } from "next/navigation";
 import { type SubmitEvent, useEffect, useState } from "react";
 import { DrivePicker, DrivePickerDocsView } from "@googleworkspace/drive-picker-react";
 
-export default function ArticleEditor({ paperID, memberships, article, picker }: { paperID: number, memberships: { id: string, name: string }[], article: { id: number, title: string, mode: "plain" | "markdown" | "gdocs", assigned: string | null, body: string | null, gdocs: { docID: string, docURL: string, account: string }[] }, picker: { clientID?: string, appID?: string } }) {
+export default function ArticleEditor({ paperID, memberships, article, picker }: { paperID: number, memberships: { id: string, name: string }[], article: { id: number, title: string, mode: "plain" | "markdown" | "gdocs", assigned: string | null, body: string | null, gdocs: { docID: string, account: string } | null }, picker: { clientID?: string, appID?: string } }) {
   const router = useRouter();
   const [title, setTitle] = useState<string>(article.title);
   const [assigned, setAssigned] = useState<string>(article.assigned || "");
@@ -66,8 +66,11 @@ export default function ArticleEditor({ paperID, memberships, article, picker }:
           </div>
           <textarea rows={7} className="bg-slate-300 dark:bg-slate-800 p-1 rounded-lg mt-1" value={contents} onChange={(e) => setContents(e.target.value)} />
         </div>}
-        {(mode === "gdocs" && article.gdocs.length < 1) && <PickGoogleDoc clientID={picker.clientID} appID={picker.appID} paperID={paperID} articleID={article.id} />}
-        {(mode === "gdocs" && article.gdocs.length >= 1) && <p>{article.gdocs[0].docID}</p>}
+        {(mode === "gdocs" && !article.gdocs) && <PickGoogleDoc clientID={picker.clientID} appID={picker.appID} paperID={paperID} articleID={article.id} />}
+        {(mode === "gdocs" && article.gdocs) && <div className="flex flex-col gap-2 lg:col-span-2">
+          <a href={`https://docs.google.com/document/d/${article.gdocs.docID}/edit`} target="_blank" className="hover:text-sky-500 px-2 py-1 rounded-lg bg-violet-300 dark:bg-violet-800 w-fit mx-auto md:mx-0"><FontAwesomeIcon icon={faArrowUpRightFromSquare} /> Open in Google Docs</a>
+          <iframe src={`https://docs.google.com/document/d/${article.gdocs.docID}/edit`} allow="fullscreen" style={{ width: "100%", height: "800px" }} className="hidden md:flex" />
+        </div>}
       </div>
       <button type="submit" className={`md:hidden mt-4 px-2 py-1 rounded-lg bg-violet-300 dark:bg-violet-800 w-fit mx-auto md:mx-0 hover:text-sky-500`}><FontAwesomeIcon icon={faSave} /> Save Edits</button>
     </form>
@@ -78,7 +81,6 @@ function PickGoogleDoc({ clientID, appID, paperID, articleID }: { clientID?: str
   const router = useRouter();
   const [access, setAccess] = useState<string | null>(null);
   const [pickError, setPickError] = useState<"nolist" | "unlinked" | "notoken" | null>(null);
-  const [pickedID, setPickedID] = useState<string | null>(null);
   const [openPicker, setOpenPicker] = useState<boolean>(false);
   useEffect(() => {
     async function getToken() {
