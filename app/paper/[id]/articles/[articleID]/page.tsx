@@ -13,6 +13,7 @@ import Link from "next/link";
 import Markdown from "react-markdown";
 import { ClientTime } from "@/app/clientui.module";
 import { google } from "googleapis";
+import sanitize from "sanitize-html";
 
 export const metadata: Metadata = { title: "Article" };
 export default async function Page({ params }: { params: Promise<{ id: string, articleID: string }> }) {
@@ -46,10 +47,10 @@ async function ArticleView({ params }: { params: Promise<{ id: string, articleID
         <h1 className="font-semibold text-2xl"><FontAwesomeIcon icon={faFileLines} /> Article</h1>
         <h2 className="text-xl pl-1 hidden md:block">-</h2>
         <h2 className="text-xl italic">{paper.name}</h2>
-        {(["manager", "writer"].includes((paper.staff.find((s) => s.userID === session.user.id) || { role: "reader"}).role) && !session.user.readOnly) && <Link href={`/paper/${paper.id}/articles/edit/${article.id}`} className="hover:text-sky-500 bg-violet-300 dark:bg-violet-800 px-2 py-1 rounded-lg ml-2"><FontAwesomeIcon icon={faPencil} /> Edit</Link>}
+        {(["manager", "writer"].includes((paper.staff.find((s) => s.userID === session.user.id) || { role: "reader" }).role) && !session.user.readOnly) && <Link href={`/paper/${paper.id}/articles/edit/${article.id}`} className="hover:text-sky-500 bg-violet-300 dark:bg-violet-800 px-2 py-1 rounded-lg ml-2"><FontAwesomeIcon icon={faPencil} /> Edit</Link>}
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="flex flex-col gap-1 rounded-lg p-2 bg-slate-300 dark:bg-slate-800">
+        <div className="flex flex-col gap-1 rounded-lg p-2 bg-slate-300 dark:bg-slate-800 h-fit">
           <h1 className="text-xl text-center md:text-start mt-1"><FontAwesomeIcon icon={faFileLines} /> <b>Title:</b> {article.title}</h1>
           <div className="flex items-center gap-1 text-lg">
             <p><FontAwesomeIcon icon={faUser} /> Assigned to:</p>
@@ -95,13 +96,17 @@ function ArticlePreview({ article }: { article: { id: number, mode: "plain" | "m
 }
 
 async function GoogleDocsView({ gdocs }: { gdocs: { docID: string, account: string } }) {
-  const accList = await db.select().from(account).where(and(eq(account.id, gdocs.docID), eq(account.providerId, "google"))).limit(1);
+  const accList = await db.select().from(account).where(and(eq(account.id, gdocs.account), eq(account.providerId, "google"))).limit(1);
   if (!accList || accList.length < 1 || accList[0].refreshToken === null) return (<p>Couldn&apos;t find the creator&apos;s Google Docs account, please get them to re-link their Google account on the editor page.</p>);
   const googleAuth = new google.auth.OAuth2({ client_id: process.env.GOOGLE_CLIENT_ID!, client_secret: process.env.GOOGLE_CLIENT_SECRET! });
   googleAuth.setCredentials({ refresh_token: accList[0].refreshToken });
-  return (
-    <div>
-
-    </div>
-  );
+  let exported;
+  try {
+    exported = (await google.drive({ version: "v3", auth: googleAuth }).files.export({ fileId: gdocs.docID, mimeType: "text/html" })).data;
+  } catch {
+    return (<p>Failed to load the preview from Google Docs!</p>);
+  }
+  if (!exported) return (<p>Failed to load the preview from Google Docs!</p>);
+  const content = `${sanitize(exported as string)}`
+  return (<iframe srcDoc={content} sandbox="allow-popups" style={{ width: "100%", height: "800px" }} className="bg-white p-2 rounded-lg" />);
 }
