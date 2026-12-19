@@ -1,10 +1,10 @@
 import { BackButton, ItemNotFound, Loader, PaperNotFound } from "@/app/ui.module";
 import { auth } from "@/utils/auth";
 import { db } from "@/utils/db";
-import { user } from "@/utils/schema/auth";
+import { account, user } from "@/utils/schema/auth";
 import { faClock, faEye, faFileLines, faPencil, faUser } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { Metadata } from "next";
 import { headers } from "next/headers";
 import { Suspense } from "react";
@@ -12,6 +12,7 @@ import crypto from "crypto";
 import Link from "next/link";
 import Markdown from "react-markdown";
 import { ClientTime } from "@/app/clientui.module";
+import { google } from "googleapis";
 
 export const metadata: Metadata = { title: "Article" };
 export default async function Page({ params }: { params: Promise<{ id: string, articleID: string }> }) {
@@ -87,12 +88,20 @@ function ArticlePreview({ article }: { article: { id: number, mode: "plain" | "m
       );
     case "gdocs":
       if (!article.gdocs) return (<p>This article isn&apos;t linked to a Google Docs file yet.</p>);
-      return (
-        <div>
-          {article.gdocs.docID}
-        </div>
-      );
+      return (<GoogleDocsView gdocs={article.gdocs} />);
     default:
       return null;
   }
+}
+
+async function GoogleDocsView({ gdocs }: { gdocs: { docID: string, account: string } }) {
+  const accList = await db.select().from(account).where(and(eq(account.id, gdocs.docID), eq(account.providerId, "google"))).limit(1);
+  if (!accList || accList.length < 1 || accList[0].refreshToken === null) return (<p>Couldn&apos;t find the creator&apos;s Google Docs account, please get them to re-link their Google account on the editor page.</p>);
+  const googleAuth = new google.auth.OAuth2({ client_id: process.env.GOOGLE_CLIENT_ID!, client_secret: process.env.GOOGLE_CLIENT_SECRET! });
+  googleAuth.setCredentials({ refresh_token: accList[0].refreshToken });
+  return (
+    <div>
+
+    </div>
+  );
 }
