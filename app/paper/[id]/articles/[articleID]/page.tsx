@@ -14,6 +14,7 @@ import Markdown from "react-markdown";
 import { ClientTime } from "@/app/clientui.module";
 import { google } from "googleapis";
 import sanitize from "sanitize-html";
+import juice from "juice";
 
 export const metadata: Metadata = { title: "Article" };
 export default async function Page({ params }: { params: Promise<{ id: string, articleID: string }> }) {
@@ -107,6 +108,6 @@ async function GoogleDocsView({ gdocs }: { gdocs: { docID: string, account: stri
     return (<p>Failed to load the preview from Google Docs!</p>);
   }
   if (!exported) return (<p>Failed to load the preview from Google Docs!</p>);
-  const content = `${sanitize(exported as string)}`
+  const content = (`${sanitize(juice(exported as string), { allowedAttributes: { ...sanitize.defaults.allowedAttributes, "*": ["style"] } })}`);
   return (<iframe srcDoc={content} sandbox="allow-popups" style={{ width: "100%", height: "800px" }} className="bg-white p-2 rounded-lg" />);
 }

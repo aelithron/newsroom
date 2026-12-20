@@ -1,7 +1,8 @@
 "use client";
 import { authClient } from "@/utils/auth-client";
-import { faNewspaper, faSignOut } from "@fortawesome/free-solid-svg-icons";
+import { faGear, faNewspaper, faSignOut } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useState } from "react";
 
@@ -23,6 +24,7 @@ export function UserProfile({ imageURL, name }: { imageURL: string, name: string
         <img src={imageURL} alt="Profile Picture" height={60} width={60} className="rounded-lg ml-2" referrerPolicy="no-referrer" />
         <div className="flex flex-col gap-2 w-80">
           <h2>Hello, {name}!</h2>
+          <Link href={"/settings"} className="py-1 px-2 rounded-lg bg-slate-300 dark:bg-slate-800 hover:text-sky-500 text-center"><FontAwesomeIcon icon={faGear} /> Settings</Link>
           <button onClick={() => signOut()} className="py-1 px-2 bg-red-300 dark:bg-red-600 rounded-lg hover:text-sky-500"><FontAwesomeIcon icon={faSignOut} /> Sign Out</button>
         </div>
       </div>}
