@@ -1,7 +1,7 @@
 "use client";
 import { authClient } from "@/utils/auth-client";
 import { faGoogleDrive, faMarkdown } from "@fortawesome/free-brands-svg-icons";
-import { faArrowUpRightFromSquare, faPencil, faSave, faSignOut } from "@fortawesome/free-solid-svg-icons";
+import { faArrowUpRightFromSquare, faLinkSlash, faPencil, faSave, faSignOut } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter } from "next/navigation";
 import { type SubmitEvent, useEffect, useState } from "react";
@@ -30,6 +30,24 @@ export default function ArticleEditor({ paperID, memberships, article, picker }:
     }
     if (body.error) {
       alert(`Error editing article: ${body.message} (${body.error})`);
+      return;
+    }
+    router.push(`/paper/${paperID}/articles/${article.id}`);
+  }
+  async function handleUnlink() {
+    const check = confirm("Are you sure you want to unlink the Google Docs file from this article?\nYou won't be able to re-link it unless you have Editor or Owner permissions on the Google Docs file.");
+    if (!check) return;
+    let body;
+    try {
+      const res = await fetch("/api/articles/link/gdoc", { method: "DELETE", body: JSON.stringify({ paperID, articleID: article.id }) });
+      body = await res.json();
+    } catch (e) {
+      console.error(`Error un-linking Google Docs file!\n${e}`);
+      alert(`Error un-linking Google Docs file: unknown (check browser console)`);
+      return;
+    }
+    if (body.error) {
+      alert(`Error un-linking Google Docs file: ${body.message} (${body.error})`);
       return;
     }
     router.push(`/paper/${paperID}/articles/${article.id}`);
@@ -68,8 +86,11 @@ export default function ArticleEditor({ paperID, memberships, article, picker }:
         </div>}
         {(mode === "gdocs" && !article.gdocs) && <PickGoogleDoc clientID={picker.clientID} appID={picker.appID} paperID={paperID} articleID={article.id} />}
         {(mode === "gdocs" && article.gdocs) && <div className="flex flex-col gap-2 lg:col-span-2">
-          <a href={`https://docs.google.com/document/d/${article.gdocs.docID}/edit`} target="_blank" className="hover:text-sky-500 px-2 py-1 rounded-lg bg-violet-300 dark:bg-violet-800 w-fit mx-auto md:mx-0"><FontAwesomeIcon icon={faArrowUpRightFromSquare} /> Open in Google Docs</a>
-          <iframe src={`https://docs.google.com/document/d/${article.gdocs.docID}/edit`} allow="fullscreen" style={{ width: "100%", height: "800px" }} className="hidden md:flex" />
+          <div className="flex justify-between gap-2">
+            <a href={`https://docs.google.com/document/d/${article.gdocs.docID}/edit`} target="_blank" className="hover:text-sky-500 px-2 py-1 rounded-lg bg-violet-300 dark:bg-violet-800 w-fit mx-auto md:mx-0"><FontAwesomeIcon icon={faArrowUpRightFromSquare} /> Open in Google Docs</a>
+            <button type="button" onClick={handleUnlink} className="bg-red-300 dark:bg-red-600 px-2 py-1 rounded-lg hover:text-sky-500"><FontAwesomeIcon icon={faLinkSlash} /> Unlink</button>
+          </div>
+          <iframe src={`https://docs.google.com/document/d/${article.gdocs.docID}/edit`} allow="fullscreen" style={{ width: "100%", height: "800px" }} className="hidden md:flex bg-white rounded-lg" />
         </div>}
       </div>
       <button type="submit" className={`md:hidden mt-4 px-2 py-1 rounded-lg bg-violet-300 dark:bg-violet-800 w-fit mx-auto md:mx-0 hover:text-sky-500`}><FontAwesomeIcon icon={faSave} /> Save Edits</button>
