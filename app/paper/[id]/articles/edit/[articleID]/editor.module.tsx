@@ -1,13 +1,13 @@
 "use client";
 import { authClient } from "@/utils/auth-client";
 import { faGoogleDrive, faMarkdown } from "@fortawesome/free-brands-svg-icons";
-import { faArrowUpRightFromSquare, faLinkSlash, faPencil, faSave, faSignOut, faTrash } from "@fortawesome/free-solid-svg-icons";
+import { faArrowUpRightFromSquare, faLink, faLinkSlash, faMicrophone, faPencil, faSave, faSignOut, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter } from "next/navigation";
 import { type SubmitEvent, useEffect, useState } from "react";
 import { DrivePicker, DrivePickerDocsView } from "@googleworkspace/drive-picker-react";
 
-export default function ArticleEditor({ paperID, memberships, article, picker }: { paperID: number, memberships: { id: string, name: string }[], article: { id: number, title: string, mode: "plain" | "markdown" | "gdocs", assigned: string | null, body: string | null, gdocs: { docID: string, account: string } | null }, picker: { clientID?: string, appID?: string } }) {
+export default function ArticleEditor({ paperID, memberships, article, questions, interviews, picker }: { paperID: number, memberships: { id: string, name: string }[], article: { id: number, title: string, mode: "plain" | "markdown" | "gdocs", assigned: string | null, body: string | null, gdocs: { docID: string, account: string } | null, interviews: { id: number }[] }, interviews: { id: number, name: string | null, createdAt: Date, responses: { q: number, a: string }[] }[], questions: { id: number, question: string }[], picker: { clientID?: string, appID?: string } }) {
   const router = useRouter();
   const [title, setTitle] = useState<string>(article.title);
   const [assigned, setAssigned] = useState<string>(article.assigned || "");
@@ -93,9 +93,13 @@ export default function ArticleEditor({ paperID, memberships, article, picker }:
               <button type="button" onClick={() => setMode("gdocs")} className={`hover:text-sky-500 px-2 py-1 rounded-lg ${mode === "gdocs" ? "bg-violet-300 dark:bg-violet-900" : "bg-violet-200 dark:bg-violet-950"}`}><FontAwesomeIcon icon={faGoogleDrive} /> Google Docs</button>
             </div>
           </div>
-          <div className="hidden md:flex gap-3 mt-2">
+          <div className="hidden md:flex gap-3 my-2">
             <button type="submit" className="px-2 py-1 rounded-lg bg-violet-300 dark:bg-violet-800 w-fit mx-auto md:mx-0 hover:text-sky-500"><FontAwesomeIcon icon={faSave} /> Save Edits</button>
             <button type="button" onClick={handleDelete} className="bg-red-300 dark:bg-red-600 px-2 py-1 rounded-lg hover:text-sky-500"><FontAwesomeIcon icon={faTrash} /> Delete Article</button>
+          </div>
+          <div className="flex flex-col gap-2">
+            <h1 className="text-xl font-semibold"><FontAwesomeIcon icon={faLink} /> Linked Resources</h1>
+            <LinkedInterviews paperID={paperID} articleID={article.id} origLinked={article.interviews.map((interview) => interview.id)} interviews={interviews} questions={questions} />
           </div>
         </div>
         {["plain", "markdown"].includes(mode) && <div className="lg:col-span-2 gap-1 flex flex-col">
@@ -214,6 +218,26 @@ function PickGoogleDoc({ clientID, appID, paperID, articleID }: { clientID?: str
         <DrivePickerDocsView mime-types="application/vnd.google-apps.document" owned-by-me="true" />
         <DrivePickerDocsView mime-types="application/vnd.google-apps.document" />
       </DrivePicker>}
+    </div>
+  );
+}
+
+function LinkedInterviews({ paperID, articleID, origLinked, interviews, questions }: { paperID: number, articleID: number, origLinked: number[], interviews: { id: number, name: string | null, createdAt: Date, responses: { q: number, a: string }[] }[], questions: { id: number, question: string }[] }) {
+  const [linked, setLinked] = useState<number[]>(origLinked);
+  return (
+    <div className="flex flex-col gap-2">
+      <h2 className="text-lg font-semibold"><FontAwesomeIcon icon={faMicrophone} /> Interviews</h2>
+      {linked.map((id) => <InterviewCard key={id} paperID={paperID} articleID={articleID} interviewID={id} interviews={interviews} questions={questions} />)}
+      {linked.length < 1 && <p>There are no linked interviews!</p>}
+    </div>
+  );
+}
+function InterviewCard({ paperID, articleID, interviewID, interviews, questions }: { paperID: number, articleID: number, interviewID: number, interviews: { id: number, name: string | null, createdAt: Date, responses: { q: number, a: string }[] }[], questions: { id: number, question: string }[] }) {
+  const interview = interviews.find((interview) => interview.id === interviewID);
+  if (!interview) return null;
+  return (
+    <div className="flex flex-col gap-2 bg-slate-300 dark:bg-slate-800 p-2 rounded-lg">
+      <h1 className="font-semibold">{interview.name || "Unknown"}</h1>
     </div>
   );
 }

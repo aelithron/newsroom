@@ -19,7 +19,7 @@ export default async function Page({ params }: { params: Promise<{ id: string, a
 async function ArticleEdit({ params }: { params: Promise<{ id: string, articleID: string }> }) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return (<PaperNotFound />);
-  const paper = await db.query.paperTable.findFirst({ where: { id: parseInt((await params).id) }, with: { staff: true, articles: { with: { gdocs: true } }, memberships: true } });
+  const paper = await db.query.paperTable.findFirst({ where: { id: parseInt((await params).id) }, with: { staff: true, articles: { with: { gdocs: true, interviews: { columns: { id: true } } } }, memberships: true, questions: true, interviews: true } });
   if (!paper || !paper.staff.find((a) => a.userID === session.user.id)) return (<PaperNotFound />);
   if (!["manager", "writer"].includes(paper.staff.find((e) => e.userID === session.user.id)!.role) || session.user.readOnly) return (<NoPermission backLink={`/paper/${(await params).id}/articles`} />);
   const articleID = parseInt((await params).articleID);
@@ -33,7 +33,7 @@ async function ArticleEdit({ params }: { params: Promise<{ id: string, articleID
         <h2 className="text-xl pl-1 hidden md:block">-</h2>
         <h2 className="text-xl italic">{paper.name}</h2>
       </div>
-      <ArticleEditor paperID={paper.id} article={article} memberships={paper.memberships.filter((user) => ["manager", "writer"].includes((paper.staff.find((s) => s.userID === user.id) || { role: "reader" }).role))} picker={{ appID: process.env.GOOGLE_APP_ID, clientID: process.env.GOOGLE_CLIENT_ID }} />
+      <ArticleEditor paperID={paper.id} article={article} memberships={paper.memberships.filter((user) => ["manager", "writer"].includes((paper.staff.find((s) => s.userID === user.id) || { role: "reader" }).role))} interviews={paper.interviews} questions={paper.questions} picker={{ appID: process.env.GOOGLE_APP_ID, clientID: process.env.GOOGLE_CLIENT_ID }} />
     </div>
   );
 }
