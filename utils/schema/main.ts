@@ -136,7 +136,7 @@ export const relations = defineRelationsPart({ staffTable, paperTable, articleTa
       from: r.articleTable.paperID,
       to: r.paperTable.id
     }),
-    interviews: r.one.interviewTable({
+    interviews: r.many.interviewTable({
       from: r.articleTable.id.through(r.articleInterviews.articleID),
       to: r.interviewTable.id.through(r.articleInterviews.interviewID)
     }),
@@ -150,7 +150,7 @@ export const relations = defineRelationsPart({ staffTable, paperTable, articleTa
       from: r.interviewTable.paperID,
       to: r.paperTable.id
     }),
-    articles: r.many.articleTable({
+    articles: r.one.articleTable({
       from: r.interviewTable.id.through(r.articleInterviews.articleID),
       to: r.articleTable.id.through(r.articleInterviews.interviewID)
     })

@@ -1,7 +1,7 @@
 "use client";
 import { authClient } from "@/utils/auth-client";
 import { faGoogleDrive, faMarkdown } from "@fortawesome/free-brands-svg-icons";
-import { faArrowUpRightFromSquare, faLinkSlash, faPencil, faSave, faSignOut } from "@fortawesome/free-solid-svg-icons";
+import { faArrowUpRightFromSquare, faLinkSlash, faPencil, faSave, faSignOut, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter } from "next/navigation";
 import { type SubmitEvent, useEffect, useState } from "react";
@@ -52,6 +52,24 @@ export default function ArticleEditor({ paperID, memberships, article, picker }:
     }
     router.push(`/paper/${paperID}/articles/${article.id}`);
   }
+  async function handleDelete() {
+    const check = confirm(`Are you sure you want to delete the article "${title}"?\nThis is irreversable, and will permanently delete the article.\nIf a Google Docs file is linked, it will not be automatically deleted by Newsroom.`);
+    if (!check) return;
+    let body;
+    try {
+      const res = await fetch("/api/articles", { method: "DELETE", body: JSON.stringify({ paperID, articleID: article.id }) });
+      body = await res.json();
+    } catch (e) {
+      console.error(`Error deleting article!\n${e}`);
+      alert(`Error deleting article: unknown (check browser console)`);
+      return;
+    }
+    if (body.error) {
+      alert(`Error deleting article: ${body.message} (${body.error})`);
+      return;
+    }
+    router.push(`/paper/${paperID}/articles`);
+  }
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-2 mt-2">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -75,7 +93,10 @@ export default function ArticleEditor({ paperID, memberships, article, picker }:
               <button type="button" onClick={() => setMode("gdocs")} className={`hover:text-sky-500 px-2 py-1 rounded-lg ${mode === "gdocs" ? "bg-violet-300 dark:bg-violet-900" : "bg-violet-200 dark:bg-violet-950"}`}><FontAwesomeIcon icon={faGoogleDrive} /> Google Docs</button>
             </div>
           </div>
-          <button type="submit" className={`hidden md:block items-center mt-2 px-2 py-1 rounded-lg bg-violet-300 dark:bg-violet-800 w-fit mx-auto md:mx-0 hover:text-sky-500`}><FontAwesomeIcon icon={faSave} /> Save Edits</button>
+          <div className="hidden md:flex gap-3 mt-2">
+            <button type="submit" className="px-2 py-1 rounded-lg bg-violet-300 dark:bg-violet-800 w-fit mx-auto md:mx-0 hover:text-sky-500"><FontAwesomeIcon icon={faSave} /> Save Edits</button>
+            <button type="button" onClick={handleDelete} className="bg-red-300 dark:bg-red-600 px-2 py-1 rounded-lg hover:text-sky-500"><FontAwesomeIcon icon={faTrash} /> Delete Article</button>
+          </div>
         </div>
         {["plain", "markdown"].includes(mode) && <div className="lg:col-span-2 gap-1 flex flex-col">
           <div className="flex flex-col md:flex-row gap-1 md:justify-between">
@@ -93,7 +114,10 @@ export default function ArticleEditor({ paperID, memberships, article, picker }:
           <iframe src={`https://docs.google.com/document/d/${article.gdocs.docID}/edit`} allow="fullscreen" style={{ width: "100%", height: "800px" }} className="hidden md:flex bg-white rounded-lg" />
         </div>}
       </div>
-      <button type="submit" className={`md:hidden mt-4 px-2 py-1 rounded-lg bg-violet-300 dark:bg-violet-800 w-fit mx-auto md:mx-0 hover:text-sky-500`}><FontAwesomeIcon icon={faSave} /> Save Edits</button>
+      <div className="md:hidden mt-4 flex gap-3">
+        <button type="submit" className="px-2 py-1 rounded-lg bg-violet-300 dark:bg-violet-800 w-fit mx-auto md:mx-0 hover:text-sky-500"><FontAwesomeIcon icon={faSave} /> Save Edits</button>
+        <button type="button" onClick={handleDelete} className="bg-red-300 dark:bg-red-600 px-2 py-1 rounded-lg hover:text-sky-500"><FontAwesomeIcon icon={faTrash} /> Delete Article</button>
+      </div>
     </form>
   );
 }
