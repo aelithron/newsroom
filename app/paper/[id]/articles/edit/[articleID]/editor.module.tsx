@@ -1,7 +1,7 @@
 "use client";
 import { authClient } from "@/utils/auth-client";
 import { faGoogleDrive, faMarkdown } from "@fortawesome/free-brands-svg-icons";
-import { faArrowUpRightFromSquare, faCaretDown, faClock, faLink, faLinkSlash, faMicrophone, faPencil, faSave, faSignOut, faTrash } from "@fortawesome/free-solid-svg-icons";
+import { faArrowUpRightFromSquare, faCaretDown, faCaretUp, faChain, faClock, faLink, faLinkSlash, faMicrophone, faPencil, faPlus, faSave, faSignOut, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter } from "next/navigation";
 import { Dispatch, SetStateAction, type SubmitEvent, useEffect, useState } from "react";
@@ -227,9 +227,51 @@ function PickGoogleDoc({ clientID, appID, paperID, articleID }: { clientID?: str
 function LinkedInterviews({ paperID, articleID, origLinked, interviews, questions }: { paperID: number, articleID: number, origLinked: number[], interviews: { id: number, name: string | null, createdAt: Date, responses: { q: number, a: string }[] }[], questions: { id: number, question: string }[] }) {
   const [linked, setLinked] = useState<number[]>(origLinked);
   const [open, setOpen] = useState<number | null>(null);
+  const [addDialog, setAddDialog] = useState<boolean>(false);
+  const [newID, setNewID] = useState<number>(0);
+  async function linkInterview() {
+    if (newID === 0) {
+      alert("Please select an interview to link!");
+      return;
+    }
+    let body;
+    try {
+      const res = await fetch("/api/articles/link/interview", { method: "PATCH", body: JSON.stringify({ paperID, articleID, interviewID: newID }) });
+      body = await res.json();
+    } catch (e) {
+      console.error(`Error un-linking interview!\n${e}`);
+      alert(`Error un-linking interview: unknown (check browser console)`);
+      return;
+    }
+    if (body.error) {
+      alert(`Error un-linking interview: ${body.message} (${body.error})`);
+      return;
+    }
+    const base = [...linked];
+    base.push(newID);
+    setLinked(base);
+    setAddDialog(false);
+    setNewID(0);
+  }
   return (
     <div className="flex flex-col gap-2">
-      <h2 className="text-lg font-semibold"><FontAwesomeIcon icon={faMicrophone} /> Interviews</h2>
+      <div className="items-center gap-1 flex">
+        <h2 className="text-lg font-semibold"><FontAwesomeIcon icon={faMicrophone} /> Interviews</h2>
+        <button type="button" onClick={() => setAddDialog(!addDialog)} className="px-2 py-1 rounded-lg bg-violet-300 dark:bg-violet-800 hover:text-sky-500"><FontAwesomeIcon icon={faChain} /> Link</button>
+      </div>
+      {addDialog && <div className="flex flex-col gap-2 mt-2 bg-slate-300 dark:bg-slate-800 p-2 rounded-lg">
+        <h2 className="text-lg font-semibold"><FontAwesomeIcon icon={faLink} /> Link Interview</h2>
+        <div className="flex flex-col gap-1">
+          <label className="font-semibold justify-between flex w-81"><p>Interview</p> <p className="text-red-400">*</p></label>
+          <div className="flex gap-2">
+            <select className="bg-slate-400 dark:bg-slate-900 p-1 rounded-lg w-81" value={newID} onChange={(e) => setNewID(parseInt(e.target.value))}>
+              <option value={0}>-- Select... --</option>
+              {interviews.map((item) => <option key={item.id} value={item.id}>{item.name} - {new Intl.DateTimeFormat(undefined, { dateStyle: "short" }).format(item.createdAt)} ({item.responses.length} {item.responses.length === 1 ? "response" : "responses"})</option>)}
+            </select>
+            <button type="button" onClick={linkInterview} className="hover:text-sky-500 p-1 rounded-lg bg-violet-300 dark:bg-violet-800"><FontAwesomeIcon icon={faPlus} /></button>
+          </div>
+        </div>
+      </div>}
       {linked.sort((a, b) => { return (interviews.find((item) => item.id === a) || { createdAt: new Date(0) }).createdAt.getTime() - (interviews.find((item) => item.id === b) || { createdAt: new Date(0) }).createdAt.getTime() }).map((id) => <InterviewCard key={id} paperID={paperID} articleID={articleID} interviewID={id} interviews={interviews} questions={questions} open={open === id} setOpen={setOpen} linked={linked} setLinked={setLinked} />)}
       {linked.length < 1 && <p>There are no interviews linked to this article.</p>}
     </div>
@@ -265,14 +307,17 @@ function InterviewCard({ paperID, articleID, interviewID, interviews, questions,
     setLinked(base);
   }
   return (
-    <div className="flex flex-col gap-2 bg-slate-300 dark:bg-slate-800 p-2 rounded-lg">
-      <div className="flex gap-1 items-center">
-        <Link href={`/paper/${paperID}/interviews/${interview.id}`} target="_blank" className="font-semibold hover:text-sky-500"><FontAwesomeIcon icon={faMicrophone} /> <u>{interview.name || "Unknown"}</u></Link>
-        <button type="button" className="hover:text-sky-500" onClick={handleOpen}><FontAwesomeIcon icon={faCaretDown} /></button>
-        <button type="button" onClick={unlinkInterview} className="hover:text-sky-500 p-1 rounded-lg bg-red-300 dark:bg-red-600 ml-2"><FontAwesomeIcon icon={faLinkSlash} /></button>
+    <div className="flex flex-col gap-0.5 bg-slate-300 dark:bg-slate-800 p-2 rounded-lg">
+      <div className="flex gap-1 items-center justify-between">
+        <div className="flex gap-1">
+          <Link href={`/paper/${paperID}/interviews/${interview.id}`} target="_blank" className="font-semibold hover:text-sky-500"><FontAwesomeIcon icon={faMicrophone} /> <u>{interview.name || "Unknown"}</u></Link>
+          <p>({interview.responses.length} {interview.responses.length === 1 ? "response" : "responses"})</p>
+          <button type="button" className="hover:text-sky-500" onClick={handleOpen}><FontAwesomeIcon icon={open ? faCaretUp : faCaretDown} /></button>
+        </div>
+        <button type="button" onClick={unlinkInterview} className="hover:text-sky-500 p-1 rounded-lg bg-red-300 dark:bg-red-600"><FontAwesomeIcon icon={faLinkSlash} /></button>
       </div>
       <p><FontAwesomeIcon icon={faClock} /> <ClientTime date={interview.createdAt} /></p>
-      {open && <div className="bg-slate-400 dark:bg-slate-900 p-2 rounded-lg">
+      {open && <div className="bg-slate-400 dark:bg-slate-900 p-2 rounded-lg mt-1">
         {interview.responses.map((res) => <div key={res.q}>
           <h2 className="font-semibold">{(questions.find((question) => question.id === res.q) || { question: "Unknown Question" }).question}</h2>
           <p>{res.a}</p>
