@@ -113,14 +113,14 @@ export default function ArticleEditor({ paperID, memberships, article, questions
         </div>}
         {(mode === "gdocs" && !article.gdocs) && <PickGoogleDoc clientID={picker.clientID} appID={picker.appID} paperID={paperID} articleID={article.id} />}
         {(mode === "gdocs" && article.gdocs) && <div className="flex flex-col gap-2 lg:col-span-2">
-          <div className="flex justify-between gap-2">
-            <a href={`https://docs.google.com/document/d/${article.gdocs.docID}/edit`} target="_blank" className="hover:text-sky-500 px-2 py-1 rounded-lg bg-violet-300 dark:bg-violet-800 w-fit mx-auto md:mx-0"><FontAwesomeIcon icon={faArrowUpRightFromSquare} /> Open in Google Docs</a>
+          <div className="flex mx-auto md:mx-0 md:justify-between gap-2">
+            <a href={`https://docs.google.com/document/d/${article.gdocs.docID}/edit`} target="_blank" className="hover:text-sky-500 px-2 py-1 rounded-lg bg-violet-300 dark:bg-violet-800 w-fit"><FontAwesomeIcon icon={faArrowUpRightFromSquare} /> Open in Google Docs</a>
             <button type="button" onClick={handleUnlink} className="bg-red-300 dark:bg-red-600 px-2 py-1 rounded-lg hover:text-sky-500"><FontAwesomeIcon icon={faLinkSlash} /> Unlink</button>
           </div>
           <iframe src={`https://docs.google.com/document/d/${article.gdocs.docID}/edit`} allow="fullscreen" style={{ width: "100%", height: "800px" }} className="hidden md:flex bg-white rounded-lg" />
         </div>}
       </div>
-      <div className="md:hidden mt-4 flex gap-3">
+      <div className="md:hidden mt-4 flex flex-col gap-3 mx-auto">
         <button type="submit" className="px-2 py-1 rounded-lg bg-violet-300 dark:bg-violet-800 w-fit mx-auto md:mx-0 hover:text-sky-500"><FontAwesomeIcon icon={faSave} /> Save Edits</button>
         <button type="button" onClick={handleDelete} className="bg-red-300 dark:bg-red-600 px-2 py-1 rounded-lg hover:text-sky-500"><FontAwesomeIcon icon={faTrash} /> Delete Article</button>
       </div>
@@ -214,8 +214,8 @@ function PickGoogleDoc({ clientID, appID, paperID, articleID }: { clientID?: str
   }
   if (!access) return (<p className="flex flex-col lg:col-span-2 text-center md:text-start">Loading...</p>);
   return (
-    <div>
-      <button type="button" onClick={() => setOpenPicker(true)} className="bg-violet-300 dark:bg-violet-800 py-1 px-2 rounded-lg hover:text-sky-500"><FontAwesomeIcon icon={faGoogleDrive} /> Select Google Doc</button>
+    <div className="flex flex-col">
+      <button type="button" onClick={() => setOpenPicker(true)} className="bg-violet-300 dark:bg-violet-800 py-1 px-2 rounded-lg hover:text-sky-500 w-fit mx-auto md:mx-0"><FontAwesomeIcon icon={faGoogleDrive} /> Select Google Doc</button>
       {openPicker && <DrivePicker app-id={appID} client-id={clientID} oauth-token={access} title="Select an article to link into Newsroom" onPicked={handlePick}>
         <DrivePickerDocsView mime-types="application/vnd.google-apps.document" owned-by-me="true" />
         <DrivePickerDocsView mime-types="application/vnd.google-apps.document" />
@@ -257,16 +257,16 @@ function LinkedInterviews({ paperID, articleID, origLinked, interviews, question
     <div className="flex flex-col gap-2">
       <div className="items-center gap-1 flex">
         <h2 className="text-lg font-semibold"><FontAwesomeIcon icon={faMicrophone} /> Interviews</h2>
-        <button type="button" onClick={() => setAddDialog(!addDialog)} className="px-2 py-1 rounded-lg bg-violet-300 dark:bg-violet-800 hover:text-sky-500"><FontAwesomeIcon icon={faChain} /> Link</button>
+        <button type="button" onClick={() => setAddDialog(!addDialog)} className="p-1 ml-1 rounded-lg bg-violet-300 dark:bg-violet-800 hover:text-sky-500"><FontAwesomeIcon icon={faChain} /> Link</button>
       </div>
-      {addDialog && <div className="flex flex-col gap-2 mt-2 bg-slate-300 dark:bg-slate-800 p-2 rounded-lg">
+      {addDialog && <div className="flex flex-col gap-2 my-1 bg-slate-300 dark:bg-slate-800 p-2 rounded-lg">
         <h2 className="text-lg font-semibold"><FontAwesomeIcon icon={faLink} /> Link Interview</h2>
         <div className="flex flex-col gap-1">
           <label className="font-semibold justify-between flex w-81"><p>Interview</p> <p className="text-red-400">*</p></label>
           <div className="flex gap-2">
             <select className="bg-slate-400 dark:bg-slate-900 p-1 rounded-lg w-81" value={newID} onChange={(e) => setNewID(parseInt(e.target.value))}>
               <option value={0}>-- Select... --</option>
-              {interviews.map((item) => <option key={item.id} value={item.id}>{item.name} - {new Intl.DateTimeFormat(undefined, { dateStyle: "short" }).format(item.createdAt)} ({item.responses.length} {item.responses.length === 1 ? "response" : "responses"})</option>)}
+              {interviews.filter((item) => !linked.includes(item.id)).sort((a, b) => { return a.createdAt.getTime() - b.createdAt.getTime() }).map((item) => <option key={item.id} value={item.id}>{item.name} - {new Intl.DateTimeFormat(undefined, { dateStyle: "short" }).format(item.createdAt)} ({item.responses.length} {item.responses.length === 1 ? "response" : "responses"})</option>)}
             </select>
             <button type="button" onClick={linkInterview} className="hover:text-sky-500 p-1 rounded-lg bg-violet-300 dark:bg-violet-800"><FontAwesomeIcon icon={faPlus} /></button>
           </div>
