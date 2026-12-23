@@ -25,13 +25,13 @@ export const auth = betterAuth({
     }
   },
   account: { accountLinking: { enabled: true, trustedProviders: ["google"] } },
-  user: { additionalFields: { readOnly: { type: "boolean", defaultValue: false, required: false, input: false } } },
+  user: { changeEmail: { enabled: true }, additionalFields: { readOnly: { type: "boolean", defaultValue: false, required: false, input: false } } },
   databaseHooks: { user: { create: { before: async (user) => checkLengthRqmts(user) }, update: { before: async (user) => checkLengthRqmts(user) } } },
   appName: "Newsroom"
 });
 
 async function checkLengthRqmts(user: Partial<{ name: string, email: string }>) {
   const config = await loadConfig();
-  if (user.name && user.name.length > config.lengthLimits.names) throw new APIError("BAD_REQUEST", { message: `Your name is too long! It can be a maximum of ${config.lengthLimits.names}, yours is ${user.name.length}` });
-  if (user.email && user.email.length > config.lengthLimits.emails) throw new APIError("BAD_REQUEST", { message: `Your email is too long! It can be a maximum of ${config.lengthLimits.emails}, yours is ${user.email.length}` });
+  if (user.name && user.name.length > config.lengthLimits.names) throw new APIError("BAD_REQUEST", { message: `Your name is too long! It can be a maximum of ${config.lengthLimits.names}, yours is ${user.name.length}.` });
+  if (user.email && user.email.length > config.lengthLimits.emails) throw new APIError("BAD_REQUEST", { message: `Your email is too long! It can be a maximum of ${config.lengthLimits.emails}, yours is ${user.email.length}.` });
 }

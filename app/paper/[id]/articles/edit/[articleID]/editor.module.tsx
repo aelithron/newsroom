@@ -266,7 +266,7 @@ function LinkedInterviews({ paperID, articleID, origLinked, interviews, question
           <div className="flex gap-2">
             <select className="bg-slate-400 dark:bg-slate-900 p-1 rounded-lg w-81" value={newID} onChange={(e) => setNewID(parseInt(e.target.value))}>
               <option value={0}>-- Select... --</option>
-              {interviews.filter((item) => !linked.includes(item.id)).sort((a, b) => { return a.createdAt.getTime() - b.createdAt.getTime() }).map((item) => <option key={item.id} value={item.id}>{item.name} - {new Intl.DateTimeFormat(undefined, { dateStyle: "short" }).format(item.createdAt)} ({item.responses.length} {item.responses.length === 1 ? "response" : "responses"})</option>)}
+              {interviews.filter((item) => !linked.includes(item.id)).sort((a, b) => { return a.createdAt.getTime() - b.createdAt.getTime() }).map((item) => <option key={item.id} value={item.id}>{item.name || "Unknown"} - {new Intl.DateTimeFormat(undefined, { dateStyle: "short" }).format(item.createdAt)} ({item.responses.length} {item.responses.length === 1 ? "response" : "responses"})</option>)}
             </select>
             <button type="button" onClick={linkInterview} className="hover:text-sky-500 p-1 rounded-lg bg-violet-300 dark:bg-violet-800"><FontAwesomeIcon icon={faPlus} /></button>
           </div>
