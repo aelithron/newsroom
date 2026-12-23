@@ -1,11 +1,13 @@
 "use client";
 import { authClient } from "@/utils/auth-client";
 import { faGoogleDrive, faMarkdown } from "@fortawesome/free-brands-svg-icons";
-import { faArrowUpRightFromSquare, faLink, faLinkSlash, faMicrophone, faPencil, faSave, faSignOut, faTrash } from "@fortawesome/free-solid-svg-icons";
+import { faArrowUpRightFromSquare, faCaretDown, faClock, faLink, faLinkSlash, faMicrophone, faPencil, faSave, faSignOut, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter } from "next/navigation";
-import { type SubmitEvent, useEffect, useState } from "react";
+import { Dispatch, SetStateAction, type SubmitEvent, useEffect, useState } from "react";
 import { DrivePicker, DrivePickerDocsView } from "@googleworkspace/drive-picker-react";
+import Link from "next/link";
+import { ClientTime } from "@/app/clientui.module";
 
 export default function ArticleEditor({ paperID, memberships, article, questions, interviews, picker }: { paperID: number, memberships: { id: string, name: string }[], article: { id: number, title: string, mode: "plain" | "markdown" | "gdocs", assigned: string | null, body: string | null, gdocs: { docID: string, account: string } | null, interviews: { id: number }[] }, interviews: { id: number, name: string | null, createdAt: Date, responses: { q: number, a: string }[] }[], questions: { id: number, question: string }[], picker: { clientID?: string, appID?: string } }) {
   const router = useRouter();
@@ -224,20 +226,59 @@ function PickGoogleDoc({ clientID, appID, paperID, articleID }: { clientID?: str
 
 function LinkedInterviews({ paperID, articleID, origLinked, interviews, questions }: { paperID: number, articleID: number, origLinked: number[], interviews: { id: number, name: string | null, createdAt: Date, responses: { q: number, a: string }[] }[], questions: { id: number, question: string }[] }) {
   const [linked, setLinked] = useState<number[]>(origLinked);
+  const [open, setOpen] = useState<number | null>(null);
   return (
     <div className="flex flex-col gap-2">
       <h2 className="text-lg font-semibold"><FontAwesomeIcon icon={faMicrophone} /> Interviews</h2>
-      {linked.map((id) => <InterviewCard key={id} paperID={paperID} articleID={articleID} interviewID={id} interviews={interviews} questions={questions} />)}
-      {linked.length < 1 && <p>There are no linked interviews!</p>}
+      {linked.sort((a, b) => { return (interviews.find((item) => item.id === a) || { createdAt: new Date(0) }).createdAt.getTime() - (interviews.find((item) => item.id === b) || { createdAt: new Date(0) }).createdAt.getTime() }).map((id) => <InterviewCard key={id} paperID={paperID} articleID={articleID} interviewID={id} interviews={interviews} questions={questions} open={open === id} setOpen={setOpen} linked={linked} setLinked={setLinked} />)}
+      {linked.length < 1 && <p>There are no interviews linked to this article.</p>}
     </div>
   );
 }
-function InterviewCard({ paperID, articleID, interviewID, interviews, questions }: { paperID: number, articleID: number, interviewID: number, interviews: { id: number, name: string | null, createdAt: Date, responses: { q: number, a: string }[] }[], questions: { id: number, question: string }[] }) {
+function InterviewCard({ paperID, articleID, interviewID, interviews, questions, open, setOpen, linked, setLinked }: { paperID: number, articleID: number, interviewID: number, interviews: { id: number, name: string | null, createdAt: Date, responses: { q: number, a: string }[] }[], questions: { id: number, question: string }[], open: boolean, setOpen: Dispatch<SetStateAction<number | null>>, linked: number[], setLinked: Dispatch<SetStateAction<number[]>> }) {
   const interview = interviews.find((interview) => interview.id === interviewID);
   if (!interview) return null;
+  function handleOpen() {
+    if (open) {
+      setOpen(null);
+      return;
+    }
+    setOpen(interviewID);
+  }
+  async function unlinkInterview() {
+    const check = confirm(`Are you sure you want to un-link the interview with ${(interview || { name: null }).name || "Unknown"} from this article?`);
+    if (!check) return;
+    let body;
+    try {
+      const res = await fetch("/api/articles/link/interview", { method: "DELETE", body: JSON.stringify({ paperID, articleID, interviewID }) });
+      body = await res.json();
+    } catch (e) {
+      console.error(`Error un-linking interview!\n${e}`);
+      alert(`Error un-linking interview: unknown (check browser console)`);
+      return;
+    }
+    if (body.error) {
+      alert(`Error un-linking interview: ${body.message} (${body.error})`);
+      return;
+    }
+    const base = [...linked].filter((link) => link !== interviewID);
+    setLinked(base);
+  }
   return (
     <div className="flex flex-col gap-2 bg-slate-300 dark:bg-slate-800 p-2 rounded-lg">
-      <h1 className="font-semibold">{interview.name || "Unknown"}</h1>
+      <div className="flex gap-1 items-center">
+        <Link href={`/paper/${paperID}/interviews/${interview.id}`} target="_blank" className="font-semibold hover:text-sky-500"><FontAwesomeIcon icon={faMicrophone} /> <u>{interview.name || "Unknown"}</u></Link>
+        <button type="button" className="hover:text-sky-500" onClick={handleOpen}><FontAwesomeIcon icon={faCaretDown} /></button>
+        <button type="button" onClick={unlinkInterview} className="hover:text-sky-500 p-1 rounded-lg bg-red-300 dark:bg-red-600 ml-2"><FontAwesomeIcon icon={faLinkSlash} /></button>
+      </div>
+      <p><FontAwesomeIcon icon={faClock} /> <ClientTime date={interview.createdAt} /></p>
+      {open && <div className="bg-slate-400 dark:bg-slate-900 p-2 rounded-lg">
+        {interview.responses.map((res) => <div key={res.q}>
+          <h2 className="font-semibold">{(questions.find((question) => question.id === res.q) || { question: "Unknown Question" }).question}</h2>
+          <p>{res.a}</p>
+        </div>)}
+        {interview.responses.length < 1 && <p>This interview has no responses.</p>}
+      </div>}
     </div>
   );
 }
