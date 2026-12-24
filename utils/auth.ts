@@ -29,6 +29,7 @@ export const auth = betterAuth({
   databaseHooks: { user: { create: { before: async (user) => checkLengthRqmts(user) }, update: { before: async (user) => checkLengthRqmts(user) } } },
   appName: "Newsroom"
 });
+// todo: actually make this enforce readOnly on user self-edit requests
 
 async function checkLengthRqmts(user: Partial<{ name: string, email: string }>) {
   const config = await loadConfig();

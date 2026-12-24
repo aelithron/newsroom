@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { Suspense } from "react";
-import { Loader, NoPermission } from "../ui.module";
+import { Loader, NoPermission, BackButton } from "../ui.module";
 import { GeneralHeader } from "../framing.module";
 import { auth } from "@/utils/auth";
 import { headers } from "next/headers";
@@ -30,8 +30,9 @@ async function UserSettings() {
   if (!userInfo) return (<NoPermission backLink="/auth" />);
   return (
     <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold text-center md:text-start"><FontAwesomeIcon icon={faGear} /> Settings</h1>
-        <SettingsForm user={userInfo} />
+      <BackButton link="/" />
+      <h1 className="text-2xl font-semibold text-center md:text-start"><FontAwesomeIcon icon={faGear} /> Settings</h1>
+      <SettingsForm user={userInfo} />
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { BackButton, ItemNotFound, Loader, PaperNotFound } from "@/app/ui.module
 import { auth } from "@/utils/auth";
 import { db } from "@/utils/db";
 import { account, user } from "@/utils/schema/auth";
-import { faClock, faEye, faFileLines, faPencil, faUser } from "@fortawesome/free-solid-svg-icons";
+import { faClock, faEye, faFileLines, faLink, faMicrophone, faPencil, faUser } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { and, eq } from "drizzle-orm";
 import { Metadata } from "next";
@@ -15,6 +15,7 @@ import { ClientTime } from "@/app/clientui.module";
 import { google } from "googleapis";
 import sanitize from "sanitize-html";
 import juice from "juice";
+import { ViewLinkedInterviews } from "./view.module";
 
 export const metadata: Metadata = { title: "Article" };
 export default async function Page({ params }: { params: Promise<{ id: string, articleID: string }> }) {
@@ -27,7 +28,7 @@ export default async function Page({ params }: { params: Promise<{ id: string, a
 async function ArticleView({ params }: { params: Promise<{ id: string, articleID: string }> }) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return (<PaperNotFound />);
-  const paper = await db.query.paperTable.findFirst({ where: { id: parseInt((await params).id) }, with: { staff: true, articles: { with: { gdocs: true } } } });
+  const paper = await db.query.paperTable.findFirst({ where: { id: parseInt((await params).id) }, with: { staff: true, articles: { with: { gdocs: true, interviews: true } }, questions: true } });
   if (!paper || !paper.staff.find((a) => a.userID === session.user.id)) return (<PaperNotFound />);
   const articleID = parseInt((await params).articleID);
   const article = paper.articles.find((a) => a.id === articleID);
@@ -51,17 +52,26 @@ async function ArticleView({ params }: { params: Promise<{ id: string, articleID
         {(["manager", "writer"].includes((paper.staff.find((s) => s.userID === session.user.id) || { role: "reader" }).role) && !session.user.readOnly) && <Link href={`/paper/${paper.id}/articles/edit/${article.id}`} className="hover:text-sky-500 bg-violet-300 dark:bg-violet-800 px-2 py-1 rounded-lg ml-2"><FontAwesomeIcon icon={faPencil} /> Edit</Link>}
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="flex flex-col gap-1 rounded-lg p-2 bg-slate-300 dark:bg-slate-800 h-fit">
-          <h1 className="text-xl text-center md:text-start mt-1"><FontAwesomeIcon icon={faFileLines} /> <b>Title:</b> {article.title}</h1>
-          <div className="flex items-center gap-1 text-lg">
-            <p><FontAwesomeIcon icon={faUser} /> Assigned to:</p>
-            {assigned ? <div className="flex gap-1 items-center">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={assigned.image || assignedGravatar} alt="User profile picture" width={25} height={25} className="rounded-lg mx-0.5" />
-              <p>{assigned.name}</p>
-            </div> : <p>No Assignee</p>}
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-1 rounded-lg p-2 bg-slate-300 dark:bg-slate-800 h-fit">
+            <h1 className="text-xl text-center md:text-start mt-1"><FontAwesomeIcon icon={faFileLines} /> <b>Title:</b> {article.title}</h1>
+            <div className="flex items-center gap-1 text-lg">
+              <p><FontAwesomeIcon icon={faUser} /> Assigned to:</p>
+              {assigned ? <div className="flex gap-1 items-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={assigned.image || assignedGravatar} alt="User profile picture" width={25} height={25} className="rounded-lg mx-0.5" />
+                <p>{assigned.name}</p>
+              </div> : <p>No Assignee</p>}
+            </div>
+            <p className="text-lg"><FontAwesomeIcon icon={faClock} /> Created: <ClientTime date={article.createdAt} /></p>
           </div>
-          <p className="text-lg"><FontAwesomeIcon icon={faClock} /> Created: <ClientTime date={article.createdAt} /></p>
+          <div className="flex flex-col rounded-lg p-2 bg-slate-300 dark:bg-slate-800 h-fit gap-3">
+            <h1 className="text-xl font-semibold -mb-2"><FontAwesomeIcon icon={faLink} /> Linked Resources</h1>
+            <div className="flex flex-col gap-2">
+              <h2 className="text-lg font-semibold"><FontAwesomeIcon icon={faMicrophone} /> Interviews</h2>
+              <ViewLinkedInterviews interviews={article.interviews} questions={paper.questions} />
+            </div>
+          </div>
         </div>
         <div className="flex flex-col gap-2 lg:col-span-2">
           <h1 className="text-xl font-semibold"><FontAwesomeIcon icon={faEye} /> Preview</h1>
