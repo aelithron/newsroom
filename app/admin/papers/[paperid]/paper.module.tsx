@@ -1,5 +1,5 @@
 "use client";
-import { faClock, faEnvelope, faPlus, faSave, faTrash, faUserMinus, faUserPlus, faUsers } from "@fortawesome/free-solid-svg-icons";
+import { faClock, faEnvelope, faPlus, faSave, faTrash, faUserMinus, faUserPlus, faUsers, faSnowflake } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRouter } from "next/navigation";
 import { Dispatch, SetStateAction, SubmitEvent, useState } from "react";
@@ -8,7 +8,7 @@ import Link from "next/link";
 import { RoleParser } from "@/app/ui.module";
 import { ClientTime } from "@/app/clientui.module";
 
-export function PaperActions({ paper }: { paper: { id: number, name: string } }) {
+export function PaperActions({ paper }: { paper: { id: number, name: string, frozen: boolean } }) {
   const router = useRouter();
   async function deletePaper() {
     const check = confirm(`Are you absolutely sure you want to delete "${paper.name}" using admin powers?\nYou won't be able to undo this!!`);
@@ -28,8 +28,25 @@ export function PaperActions({ paper }: { paper: { id: number, name: string } })
     }
     router.push("/admin/papers");
   }
+  async function toggleFreeze() {
+    let body;
+    try {
+      const res = await fetch("/api/admin/paper", { method: "PATCH", body: JSON.stringify({ paperID: paper.id, frozen: !paper.frozen }) });
+      body = await res.json();
+    } catch (e) {
+      console.error(`Error editing the paper!\n${e}`);
+      alert(`Error editing the paper: unknown (check browser console)`);
+      return;
+    }
+    if (body.error) {
+      alert(`Error editing the paper: ${body.message} (${body.error})`)
+      return;
+    }
+    window.location.reload();
+  }
   return (
-    <div className="grid grid-cols-2 gap-2">
+    <div className="grid grid-cols-2 gap-2 mt-1">
+      <button onClick={toggleFreeze} className="bg-sky-300 dark:bg-sky-600 hover:text-sky-400 px-2 py-1 rounded-lg"><FontAwesomeIcon icon={faSnowflake} /> {!paper.frozen ? "Freeze" : "Unfreeze"}</button>
       <div className="grid grid-cols-2 bg-red-300 dark:bg-red-900/20 rounded-lg col-span-2 p-1 gap-1">
         <h2 className="text-lg text-center font-semibold">DANGER</h2>
         <button onClick={deletePaper} className="bg-red-300 dark:bg-red-600 px-2 py-1 rounded-lg hover:text-sky-500"><FontAwesomeIcon icon={faTrash} /> Delete Paper</button>

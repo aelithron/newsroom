@@ -6,7 +6,8 @@ export const paperTable = pgTable("papers", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
   name: text().notNull(),
   creator: text().references(() => user.id, { onDelete: "set null" }),
-  createdAt: timestamp("created_at", { mode: "date", withTimezone: true }).notNull().defaultNow()
+  createdAt: timestamp("created_at", { mode: "date", withTimezone: true }).notNull().defaultNow(),
+  frozen: boolean().notNull().default(false)
 });
 
 export const roleEnum = pgEnum("role", ["reader", "writer", "manager"]);

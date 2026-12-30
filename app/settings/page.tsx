@@ -5,9 +5,9 @@ import { GeneralHeader } from "../framing.module";
 import { auth } from "@/utils/auth";
 import { headers } from "next/headers";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCheck, faGear, faLink, faX } from "@fortawesome/free-solid-svg-icons";
+import { faCheck, faEnvelope, faGear, faLink, faX } from "@fortawesome/free-solid-svg-icons";
 import { db } from "@/utils/db";
-import { NoLinkedGoogle, SettingsForm } from "./settings.module";
+import { NoLinkedGoogle, RelinkGoogle, SettingsForm, UnlinkGoogle } from "./settings.module";
 import { faGoogle } from "@fortawesome/free-brands-svg-icons";
 import { google } from "googleapis";
 
@@ -52,7 +52,8 @@ async function UserSettings() {
 }
 
 async function GoogleLinked() {
-  const account = (await auth.api.listUserAccounts({ headers: await headers() })).find((acc) => acc.providerId === "google");
+  const list = await auth.api.listUserAccounts({ headers: await headers() });
+  const account = list.find((acc) => acc.providerId === "google");
   if (!account) return (<NoLinkedGoogle />);
   const access = await auth.api.getAccessToken({ headers: await headers(), body: { accountId: account.id } });
   if (!access) return (<NoLinkedGoogle />);
@@ -61,16 +62,19 @@ async function GoogleLinked() {
   const people = google.people({ version: "v1", auth: googleAuth });
   const data = await people.people.get({ resourceName: "people/me", personFields: "names,emailAddresses,photos" });
   return (
-    <div className="flex gap-2">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={(data.data.photos!)[0].url! + "?sz=256"} alt="Google profile picture" width={100} height={100} referrerPolicy="no-referrer" className="rounded-lg" />
-      <div className="flex flex-col gap-0.5">
-        <p className="text-lg">{(data.data.names!)[0].displayName}</p>
-        <p>Email: {(data.data.emailAddresses!)[0].value}</p>
-        {!access.scopes.includes("https://www.googleapis.com/auth/drive.file") ? <p className="text-green-800 dark:text-green-300 text-sm"><FontAwesomeIcon icon={faCheck} /> This account will work with Newsroom!</p> : <p className="text-red-800 dark:text-red-300 text-sm"><FontAwesomeIcon icon={faX} /> This account needs to be re-authorized!</p>}
-        <div className="grid grid-rows-1 grid-cols-2 gap-2">
-          
+    <div className="flex flex-col gap-2">
+      <div className="flex gap-2 items-center">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={(data.data.photos!)[0].url! + "?sz=256"} alt="Google profile picture" width={84} height={84} referrerPolicy="no-referrer" className="rounded-lg" />
+        <div className="flex flex-col gap-0.5">
+          <p className="text-lg">{(data.data.names!)[0].displayName}</p>
+          <p><FontAwesomeIcon icon={faEnvelope} /> {(data.data.emailAddresses!)[0].value}</p>
+          {access.scopes.includes("https://www.googleapis.com/auth/drive.file") ? <p className="text-green-800 dark:text-green-300 text-sm"><FontAwesomeIcon icon={faCheck} /> This account will work with Newsroom!</p> : <p className="text-red-800 dark:text-red-300 text-sm"><FontAwesomeIcon icon={faX} /> This account needs to be re-linked!</p>}
         </div>
+      </div>
+      <div className="grid grid-rows-1 grid-cols-2 gap-2 mt-1">
+        <RelinkGoogle />
+        <UnlinkGoogle accID={account.id} allow={list.length < 1} />
       </div>
     </div>
   );

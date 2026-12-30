@@ -1,6 +1,6 @@
 "use client";
 import { authClient } from "@/utils/auth-client";
-import { faLink, faSave } from "@fortawesome/free-solid-svg-icons";
+import { faLink, faSave, faUnlink } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { SubmitEvent, useState } from "react";
 
@@ -62,13 +62,28 @@ export function SettingsForm({ user }: { user: { name: string, email: string, em
 }
 
 export function NoLinkedGoogle() {
-  async function linkGoogle() {
-    await authClient.linkSocial({ provider: "google" });
-  }
+  async function linkGoogle() { await authClient.linkSocial({ provider: "google" }); }
   return (
     <div className="flex flex-col gap-1">
       <p>You don&apos;t have a linked Google account.</p>
       <button type="button" onClick={linkGoogle} className="bg-violet-300 dark:bg-violet-800 px-2 py-1 rounded-lg hover:text-sky-500"><FontAwesomeIcon icon={faLink} /> Link Google</button>
     </div>
   );
+}
+
+export function RelinkGoogle() {
+  async function linkGoogle() { await authClient.linkSocial({ provider: "google" }); }
+  return (<button type="button" onClick={linkGoogle} className="bg-violet-300 dark:bg-violet-800 px-2 py-1 rounded-lg hover:text-sky-500"><FontAwesomeIcon icon={faLink} /> Re-Link</button>);
+}
+
+export function UnlinkGoogle({ accID, allow }: { accID: string, allow: boolean }) {
+  async function unlinkGoogle() {
+    if (!allow) {
+      alert("As your account was created with Google, it cannot be unlinked until you add a password.");
+      return;
+    }
+    await authClient.unlinkAccount({ accountId: accID });
+    window.location.reload();
+  }
+  return (<button type="button" onClick={unlinkGoogle} className={`bg-red-300 dark:bg-red-600 px-2 py-1 rounded-lg ${allow ? "hover:text-sky-500" : "text-slate-500"}`}><FontAwesomeIcon icon={faUnlink} /> Unlink</button>);
 }

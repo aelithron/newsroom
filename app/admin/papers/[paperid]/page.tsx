@@ -1,7 +1,7 @@
 import { BackButton, ItemNotFound, Loader, NoPermission } from "@/app/ui.module";
 import { auth } from "@/utils/auth";
 import { db } from "@/utils/db";
-import { faClock, faNewspaper } from "@fortawesome/free-solid-svg-icons";
+import { faClock, faNewspaper, faSnowflake } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Metadata } from "next";
 import { headers } from "next/headers";
@@ -38,6 +38,11 @@ async function PaperInfo({ params }: { params: Promise<{ paperid: string }> }) {
             <h1 className="text-lg font-semibold"><FontAwesomeIcon icon={faNewspaper} /> {paper.name}</h1>
             <p>Created: <FontAwesomeIcon icon={faClock} /> <ClientTime date={paper.createdAt} /></p>
             <p>Staff: {paper.staff.filter((s) => s.role === "manager").length} Manager(s), {paper.staff.filter((s) => s.role === "writer").length} Writer(s), {paper.staff.filter((s) => s.role === "reader").length} Reader(s) - <b>({paper.staff.length} total)</b></p>
+            {paper.frozen && <div className="flex flex-col gap-1 mt-1">
+              <h1 className="text-xl font-semibold"><FontAwesomeIcon icon={faSnowflake} className="text-sky-400" /> Frozen</h1>
+              <p>This paper is marked as frozen.</p>
+              <p>This means the paper and its contents cannot be changed by its staff, but it is still readable.</p>
+            </div>}
             <PaperActions paper={paper} />
           </div>
           <AdminStaffUI paper={paper} adminID={session.user.id} />
