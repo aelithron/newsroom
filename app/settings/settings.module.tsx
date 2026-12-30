@@ -1,6 +1,6 @@
 "use client";
 import { authClient } from "@/utils/auth-client";
-import { faSave } from "@fortawesome/free-solid-svg-icons";
+import { faLink, faSave } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { SubmitEvent, useState } from "react";
 
@@ -49,14 +49,26 @@ export function SettingsForm({ user }: { user: { name: string, email: string, em
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3 mt-1">
       <div className="flex flex-col gap-1 mx-auto md:mx-0">
-        <label className="font-semibold flex justify-between w-64"><p>Name</p> <p className="text-red-400">*</p></label>
-        <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="bg-slate-300 dark:bg-slate-800 w-64 p-1 rounded-lg" disabled={user.readOnly !== null ? user.readOnly : false} />
+        <label className="font-semibold flex justify-between w-64 md:w-full"><p>Name</p> <p className="text-red-400">*</p></label>
+        <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="bg-slate-300 dark:bg-slate-800 w-64 md:w-full p-1 rounded-lg" disabled={user.readOnly !== null ? user.readOnly : false} />
       </div>
       <div className="flex flex-col gap-1 mx-auto md:mx-0">
-        <label className="font-semibold flex justify-between w-64"><p>Email Address</p> <p className="text-red-400">*</p></label>
-        <input type="text" value={email} onChange={(e) => setEmail(e.target.value)} className="bg-slate-300 dark:bg-slate-800 w-64 p-1 rounded-lg" disabled={user.readOnly !== null ? user.readOnly : false} />
+        <label className="font-semibold flex justify-between w-64 md:w-full"><p>Email Address</p> <p className="text-red-400">*</p></label>
+        <input type="text" value={email} onChange={(e) => setEmail(e.target.value)} className="bg-slate-300 dark:bg-slate-800 w-64 md:w-full p-1 rounded-lg" disabled={user.readOnly !== null ? user.readOnly : false} />
       </div>
       {!user.readOnly && <button type="submit" className="hover:text-sky-500 px-2 py-1 bg-violet-300 dark:bg-violet-900 w-fit mx-auto md:mx-0 rounded-xl"><FontAwesomeIcon icon={faSave} /> Save</button>}
     </form>
+  );
+}
+
+export function NoLinkedGoogle() {
+  async function linkGoogle() {
+    await authClient.linkSocial({ provider: "google" });
+  }
+  return (
+    <div className="flex flex-col gap-1">
+      <p>You don&apos;t have a linked Google account.</p>
+      <button type="button" onClick={linkGoogle} className="bg-violet-300 dark:bg-violet-800 px-2 py-1 rounded-lg hover:text-sky-500"><FontAwesomeIcon icon={faLink} /> Link Google</button>
+    </div>
   );
 }

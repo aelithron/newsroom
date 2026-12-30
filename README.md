@@ -25,7 +25,10 @@ Newsroom allows using Google for authentication and lets users link Google Docs 
 While the app will theoretically work without these, I highly recommend getting them.
 1. Create a project on [console.cloud.google.com](https://console.cloud.google.com).
 2. Go to `APIs & Services` -> `Credentials` and create OAuth credentials. Once you fill out the information it requests, you will get a client ID and client secret. These are, unsurprisingly, your `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` values later.
-3. Go to the `Enabled APIs & Services` tab, click the button to enable an API, and enable the Google Drive API and Google Picker API (you'll probably need to search these).
+3. Go to the `Enabled APIs & Services` tab, click the button to enable an API, and enable the following APIs (you'll probably need to search these):
+  - Google Picker API
+  - Google Drive API
+  - Google People API
 4. Go back to the `Credentials` tab and create an API key. Make it restricted to the Google Drive and Google Picker APIs, and restrict it to your app domain with `/*` at the end (like `https://newsroom.example.com/*`). The key it returns is your `GOOGLE_KEY` value.
 5. Click the "Google Cloud" text at the top-left corner, then copy your Project Number. This is your `GOOGLE_APP_ID` value.
 ### Deploying!
