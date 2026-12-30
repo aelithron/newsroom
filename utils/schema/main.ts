@@ -44,6 +44,7 @@ export const interviewTable = pgTable("interviews", {
   createdAt: timestamp("created_at", { mode: "date", withTimezone: true }).notNull().defaultNow()
 });
 
+export const articleStatus = pgEnum("article_status", ["draft", "pending", "published"]);
 export const articleMode = pgEnum("article_mode", ["plain", "markdown", "gdocs"]);
 export const articleTable = pgTable("articles", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
@@ -51,6 +52,7 @@ export const articleTable = pgTable("articles", {
   title: text().notNull(),
   createdAt: timestamp("created_at", { mode: "date", withTimezone: true }).notNull().defaultNow(),
   assigned: text().references(() => user.id, { onDelete: "set null" }),
+  status: articleStatus().notNull().default("draft"),
   mode: articleMode().notNull().default("plain"),
   body: text()
 });

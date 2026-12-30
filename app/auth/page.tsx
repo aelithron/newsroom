@@ -25,8 +25,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ h
 // i hate cache components more than words can explain
 async function AuthFormLoader({ searchParams }: { searchParams: Promise<{ hint: string }> }) {
   let defaultMode: "signIn" | "signUp" = "signIn";
-  if ((await searchParams).hint && (await searchParams).hint.trim().toLowerCase() === "signup") defaultMode = "signUp";
-  return <AuthForm key={defaultMode} defaultMode={defaultMode} />
+  const config = await loadConfig();
+  if ((await searchParams).hint && (await searchParams).hint.trim().toLowerCase() === "signup" && config.features.signUps) defaultMode = "signUp";
+  return <AuthForm key={defaultMode} defaultMode={defaultMode} newAllowed={config.features.signUps} googleAllowed={process.env.GOOGLE_CLIENT_ID !== undefined && process.env.GOOGLE_CLIENT_SECRET !== undefined} />
 }
 
 async function LegalNotice() {

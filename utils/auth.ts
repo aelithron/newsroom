@@ -6,17 +6,18 @@ import * as schema from "./schema/auth";
 import { loadConfig } from "./config";
 import { APIError } from "better-auth";
 
+const config = await loadConfig();
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
   plugins: [
     admin({
-      bannedUserMessage: (user) => { return `You have been banned from Newsroom.${user.banReason ? `\nReason: ${user.banReason}` : ""}${user.banExpires ? `\nExpires: ${new Date(user.banExpires).toLocaleString(undefined, { year: "2-digit", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })}` : "\nExpires: Never"}`}
+      bannedUserMessage: (user) => { return `You have been banned from Newsroom.${user.banReason ? `\nReason: ${user.banReason}` : ""}${user.banExpires ? `\nExpires: ${new Date(user.banExpires).toLocaleString(undefined, { year: "2-digit", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", timeZoneName: "short" })}` : "\nExpires: Never"}`}
     })
   ],
-  emailAndPassword: { enabled: true },
+  emailAndPassword: { enabled: true, disableSignUp: !config.features.signUps },
   socialProviders: {
     google: {
-      enabled: true,
+      enabled: (process.env.GOOGLE_CLIENT_ID !== undefined && process.env.GOOGLE_CLIENT_SECRET !== undefined),
       clientId: process.env.GOOGLE_CLIENT_ID || "",
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
       scope: ["https://www.googleapis.com/auth/drive.file"],
