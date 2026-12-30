@@ -34,7 +34,7 @@ export default function CreatePaperForm() {
         <label className="font-semibold flex justify-between w-64"><p>Name</p> <p className="text-red-400">*</p></label>
         <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="bg-slate-300 dark:bg-slate-800 w-64 p-1 rounded-lg" />
       </div>
-      <button type="submit" className="hover:text-sky-500 p-1 bg-violet-300 dark:bg-violet-900 w-fit mx-auto md:mx-0 rounded-xl"><FontAwesomeIcon icon={faPlusCircle} /> Create</button>
+      <button type="submit" className="hover:text-sky-500 px-2 py-1 bg-violet-300 dark:bg-violet-900 w-fit mx-auto md:mx-0 rounded-xl"><FontAwesomeIcon icon={faPlusCircle} /> Create</button>
     </form>
   );
 }

@@ -8,6 +8,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Loader, RoleParser } from "../ui.module";
 import { GeneralHeader } from "../framing.module";
+import { loadConfig } from "@/utils/config";
 
 export const metadata: Metadata = { title: "Your Papers" }
 export default function Page() {
@@ -28,7 +29,7 @@ export default function Page() {
 }
 async function CreatePaperButton() {
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session || session.user.readOnly) return null;
+  if (!session || session.user.readOnly || !(await loadConfig()).features.createPapers) return null;
   return (<Link href={"/paper/create"} className="hover:text-sky-500 bg-violet-300 dark:bg-violet-800 w-fit mx-auto md:mx-0 py-1 px-2 rounded-xl"><FontAwesomeIcon icon={faPlus} /> Create</Link>);
 }
 

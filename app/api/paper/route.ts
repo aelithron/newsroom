@@ -17,6 +17,7 @@ export async function POST(req: NextRequest) {
   const config = await loadConfig();
   if (!body.name || (body.name as string).trim().length < 1) return NextResponse.json({ error: "invalid_name", message: "Your name attribute is missing/invalid!" }, { status: 400 });
   if ((body.name as string).trim().length > config.lengthLimits.titles) return NextResponse.json({ error: "name_too_large", message: `Your name is too long! It can be a maximum of ${config.lengthLimits.titles} characters, you are using ${(body.name as string).trim().length}.` }, { status: 422 });
+  if (!config.features.createPapers) return NextResponse.json({ error: "creation_disabled", message: "New papers cannot be created." });
   if (session.user.readOnly) return NextResponse.json({ error: "read_only", message: "Your account was made read-only by a global admin, and thus cannot do this." }, { status: 403 });
   const result = await db.insert(paperTable).values({ name: body.name as string, creator: session.user.id }).returning({ id: paperTable.id });
   await db.insert(staffTable).values({ userID: session.user.id, paperID: result[0].id, role: "manager" });

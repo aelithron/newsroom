@@ -12,6 +12,13 @@ lengthLimits:
   # Interview response contents (per response)
   contents: 4096
 
+# Feature toggle switches.
+features:
+  # Controls if papers can be created at all.
+  createPapers: true
+  # Controls if users can create their own new accounts (self sign up).
+  signUps: true
+
 # Terms and conditions for this instance.
 # You can use CommonMark markdown to format this (https://commonmark.org/help).
 terms: null

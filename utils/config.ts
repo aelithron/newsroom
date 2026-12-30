@@ -11,6 +11,10 @@ const Config = z.strictObject({
     emails: z.number().positive().default(320),
     contents: z.number().positive().default(4096)
   }),
+  features: z.strictObject({
+    createPapers: z.boolean().default(true),
+    signUps: z.boolean().default(true)
+  }),
   terms: z.string().nullable(),
   privacyPolicy: z.string().nullable()
 });
