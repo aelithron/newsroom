@@ -21,7 +21,7 @@ async function ArticleEdit({ params }: { params: Promise<{ id: string, articleID
   if (!session) return (<PaperNotFound />);
   const paper = await db.query.paperTable.findFirst({ where: { id: parseInt((await params).id) }, with: { staff: true, articles: { with: { gdocs: true, interviews: { columns: { id: true } } } }, memberships: true, questions: true, interviews: true } });
   if (!paper || !paper.staff.find((a) => a.userID === session.user.id)) return (<PaperNotFound />);
-  if (!["manager", "writer"].includes(paper.staff.find((e) => e.userID === session.user.id)!.role) || session.user.readOnly) return (<NoPermission backLink={`/paper/${(await params).id}/articles`} />);
+  if (!["manager", "writer"].includes(paper.staff.find((e) => e.userID === session.user.id)!.role) || session.user.readOnly || paper.frozen) return (<NoPermission backLink={`/paper/${(await params).id}/articles`} />);
   const articleID = parseInt((await params).articleID);
   const article = paper.articles.find((a) => a.id === articleID);
   if (!article) return (<ItemNotFound item="Article" backLink={`/paper/${(await params).id}/articles`} />);

@@ -49,7 +49,7 @@ async function ArticleView({ params }: { params: Promise<{ id: string, articleID
         <h1 className="font-semibold text-2xl"><FontAwesomeIcon icon={faFileLines} /> Article</h1>
         <h2 className="text-xl pl-1 hidden md:block">-</h2>
         <h2 className="text-xl italic">{paper.name}</h2>
-        {(["manager", "writer"].includes((paper.staff.find((s) => s.userID === session.user.id) || { role: "reader" }).role) && !session.user.readOnly) && <Link href={`/paper/${paper.id}/articles/edit/${article.id}`} className="hover:text-sky-500 bg-violet-300 dark:bg-violet-800 px-2 py-1 rounded-lg ml-2"><FontAwesomeIcon icon={faPencil} /> Edit</Link>}
+        {(["manager", "writer"].includes((paper.staff.find((s) => s.userID === session.user.id) || { role: "reader" }).role) && !session.user.readOnly && !paper.frozen) && <Link href={`/paper/${paper.id}/articles/edit/${article.id}`} className="hover:text-sky-500 bg-violet-300 dark:bg-violet-800 px-2 py-1 rounded-lg ml-2"><FontAwesomeIcon icon={faPencil} /> Edit</Link>}
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <div className="flex flex-col gap-3">

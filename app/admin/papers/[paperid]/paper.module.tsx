@@ -23,7 +23,7 @@ export function PaperActions({ paper }: { paper: { id: number, name: string, fro
       return;
     }
     if (body.error) {
-      alert(`Error deleting the paper: ${body.message} (${body.error})`)
+      alert(`Error deleting the paper: ${body.message} (${body.error})`);
       return;
     }
     router.push("/admin/papers");
@@ -39,7 +39,7 @@ export function PaperActions({ paper }: { paper: { id: number, name: string, fro
       return;
     }
     if (body.error) {
-      alert(`Error editing the paper: ${body.message} (${body.error})`)
+      alert(`Error editing the paper: ${body.message} (${body.error})`);
       return;
     }
     window.location.reload();

@@ -21,7 +21,7 @@ async function CreateArticlePage({ params }: { params: Promise<{ id: string }> }
   if (!session) return (<PaperNotFound />);
   const paper = await db.query.paperTable.findFirst({ where: { id: parseInt((await params).id) }, with: { staff: true, memberships: true } });
   if (!paper || !paper.staff.find((a) => a.userID === session.user.id)) return (<PaperNotFound />);
-  if (!["manager", "writer"].includes(paper.staff.find((e) => e.userID === session.user.id)!.role) || session.user.readOnly) return (<NoPermission backLink={`/paper/${(await params).id}/articles`} />);
+  if (!["manager", "writer"].includes(paper.staff.find((e) => e.userID === session.user.id)!.role) || session.user.readOnly || paper.frozen) return (<NoPermission backLink={`/paper/${(await params).id}/articles`} />);
   return (
     <div className="flex flex-col gap-2">
       <BackButton link={`/paper/${paper.id}/articles`} />

@@ -30,14 +30,15 @@ async function ArticleHome({ params }: { params: Promise<{ id: string }> }) {
         <h2 className="text-xl pl-1 hidden md:block">-</h2>
         <h2 className="text-xl italic">{paper.name}</h2>
       </div>
-      {(["manager", "writer"].includes(paper.staff.find((e) => e.userID === session.user.id)!.role) && !session!.user.readOnly) && <Link href={`/paper/${(await params).id}/articles/create`} className="bg-violet-300 dark:bg-violet-800 px-2 py-1 rounded-lg w-fit mx-auto md:mx-0 hover:text-sky-500"><FontAwesomeIcon icon={faFileCirclePlus} /> Create Article</Link>}
+      {(["manager", "writer"].includes(paper.staff.find((e) => e.userID === session.user.id)!.role) && !session!.user.readOnly && !paper.frozen) && <Link href={`/paper/${(await params).id}/articles/create`} className="bg-violet-300 dark:bg-violet-800 px-2 py-1 rounded-lg w-fit mx-auto md:mx-0 hover:text-sky-500"><FontAwesomeIcon icon={faFileCirclePlus} /> Create Article</Link>}
       {paper.articles.length >= 1 && <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-2">
         {paper.articles.sort((a, b) => { return b.createdAt.getTime() - a.createdAt.getTime() }).map((article) => <ArticleCard key={article.id} article={article} memberships={paper.memberships} />)}
       </div>}
-      {paper.articles.length < 1 && <div className="text-center md:text-start text-lg">
+      {(paper.articles.length < 1 && !paper.frozen) && <div className="text-center md:text-start text-lg">
         <p>This paper has no articles!</p>
         {(!["manager", "writer"].includes(paper.staff.find((e) => e.userID === session.user.id)!.role) || session!.user.readOnly!) ? <p>Ask another team member to create one using this page.</p> : <p>Create one with the button above, or ask another team member to.</p>}
       </div>}
+      {(paper.articles.length < 1 && paper.frozen) && <p className="text-center md:text-start text-lg">This paper has no articles!</p>}
     </div>
   )
 }
