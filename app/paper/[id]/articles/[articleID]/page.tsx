@@ -118,6 +118,6 @@ async function GoogleDocsView({ gdocs }: { gdocs: { docID: string, account: stri
     return (<p>Failed to load the preview from Google Docs!</p>);
   }
   if (!exported) return (<p>Failed to load the preview from Google Docs!</p>);
-  const content = (`${sanitize(juice(exported as string), { allowedAttributes: { ...sanitize.defaults.allowedAttributes, "*": ["style"] } })}`);
+  const content = (`${sanitize(juice(exported as string), { allowedAttributes: { ...sanitize.defaults.allowedAttributes, "*": ["style"], "img": ["src"] }, allowedTags: sanitize.defaults.allowedTags.concat(["img"]), allowedSchemesByTag: { ...sanitize.defaults.allowedSchemesByTag, "img": ["data", "https"] } })}`);
   return (<iframe srcDoc={content} sandbox="allow-popups" style={{ width: "100%", height: "800px" }} className="bg-white p-2 rounded-lg" />);
 }

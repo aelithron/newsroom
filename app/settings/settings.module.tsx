@@ -62,7 +62,7 @@ export function SettingsForm({ user }: { user: { name: string, email: string, em
 }
 
 export function NoLinkedGoogle() {
-  async function linkGoogle() { await authClient.linkSocial({ provider: "google" }); }
+  async function linkGoogle() { await authClient.linkSocial({ provider: "google", scopes: ["https://www.googleapis.com/auth/drive.file"], additionalParams: { prompt: "select_account consent", access_type: "offline" } }); }
   return (
     <div className="flex flex-col gap-1">
       <p>You don&apos;t have a linked Google account.</p>
@@ -72,7 +72,7 @@ export function NoLinkedGoogle() {
 }
 
 export function RelinkGoogle() {
-  async function linkGoogle() { await authClient.linkSocial({ provider: "google" }); }
+  async function linkGoogle() { await authClient.linkSocial({ provider: "google", scopes: ["https://www.googleapis.com/auth/drive.file"], additionalParams: { prompt: "select_account consent", access_type: "offline" } }); }
   return (<button type="button" onClick={linkGoogle} className="bg-violet-300 dark:bg-violet-800 px-2 py-1 rounded-lg hover:text-sky-500"><FontAwesomeIcon icon={faLink} /> Re-Link</button>);
 }
 
