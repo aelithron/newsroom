@@ -18,6 +18,7 @@ export async function PUT(req: NextRequest) {
   const invite = await db.query.inviteTable.findFirst({ where: { id: parseInt(body.inviteID) }, with: { paper: true } });
   if (!invite || invite.email.trim().toLowerCase() !== session.user.email.trim().toLowerCase()) return NextResponse.json({ error: "not_found", message: "The invite wasn't found, or didn't match your email address." }, { status: 404 });
   if (session.user.readOnly) return NextResponse.json({ error: "read_only", message: "Your account was made read-only by a global admin, and thus cannot do this." }, { status: 403 });
+  if ((invite.paper || { frozen: false }).frozen) return NextResponse.json({ error: "frozen", message: "This paper was frozen by a global admin, and thus you cannot do this." }, { status: 403 });
   if (body.accepted) {
     await db.insert(staffTable).values({ paperID: invite.paperID, userID: session.user.id, role: invite.role });
     await db.update(inviteTable).set({ status: "accepted" }).where(eq(inviteTable.id, parseInt(body.inviteID)));

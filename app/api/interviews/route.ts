@@ -28,6 +28,7 @@ export async function POST(req: NextRequest) {
   if (!paper || !paper.staff.find((e) => e.userID === session.user.id)) return NextResponse.json({ error: "not_found", message: "Either that paper ID doesn't exist, or you don't have permission to access it." }, { status: 404 });
   if (!["manager", "writer"].includes(paper.staff.find((e) => e.userID === session.user.id)!.role)) return NextResponse.json({ error: "no_permission", message: "You don't have permission on this paper to do this." }, { status: 403 });
   if (session.user.readOnly) return NextResponse.json({ error: "read_only", message: "Your account was made read-only by a global admin, and thus cannot do this." }, { status: 403 });
+  if (paper.frozen) return NextResponse.json({ error: "frozen", message: "This paper was frozen by a global admin, and thus you cannot do this." }, { status: 403 });
   const result = await db.insert(interviewTable).values({ paperID: parseInt(body.paperID), name: ((body.name && (body.name as string).trim().length >= 1) ? (body.name as string).trim() : undefined), responses }).returning({ id: interviewTable.id });
   return NextResponse.json({ id: result[0].id });
 }
@@ -57,6 +58,7 @@ export async function PATCH(req: NextRequest) {
   if (!paper || !paper.staff.find((e) => e.userID === session.user.id)) return NextResponse.json({ error: "not_found", message: "Either that paper ID doesn't exist, or you don't have permission to access it." }, { status: 404 });
   if (!["manager", "writer"].includes(paper.staff.find((e) => e.userID === session.user.id)!.role)) return NextResponse.json({ error: "no_permission", message: "You don't have permission on this paper to do this." }, { status: 403 });
   if (session.user.readOnly) return NextResponse.json({ error: "read_only", message: "Your account was made read-only by a global admin, and thus cannot do this." }, { status: 403 });
+  if (paper.frozen) return NextResponse.json({ error: "frozen", message: "This paper was frozen by a global admin, and thus you cannot do this." }, { status: 403 });
   if (!paper.interviews.find((i) => i.id === parseInt(body.interviewID))) return NextResponse.json({ error: "not_found_interview", message: "That interview ID doesn't exist on that paper." });
   let sentName: string | null | undefined = body.name;
   if (body.name && body.name.trim().length < 1) sentName = null;
@@ -82,6 +84,7 @@ export async function DELETE(req: NextRequest) {
   if (!paper || !paper.staff.find((e) => e.userID === session.user.id)) return NextResponse.json({ error: "not_found", message: "Either that paper ID doesn't exist, or you don't have permission to access it." }, { status: 404 });
   if (!["manager", "writer"].includes(paper.staff.find((e) => e.userID === session.user.id)!.role)) return NextResponse.json({ error: "no_permission", message: "You don't have permission on this paper to do this." }, { status: 403 });
   if (session.user.readOnly) return NextResponse.json({ error: "read_only", message: "Your account was made read-only by a global admin, and thus cannot do this." }, { status: 403 });
+  if (paper.frozen) return NextResponse.json({ error: "frozen", message: "This paper was frozen by a global admin, and thus you cannot do this." }, { status: 403 });
   if (!paper.interviews.find((i) => i.id === parseInt(body.interviewID))) return NextResponse.json({ error: "not_found_interview", message: "That interview ID doesn't exist on that paper." });
   await db.delete(interviewTable).where(and(eq(interviewTable.paperID, parseInt(body.paperID)), eq(interviewTable.id, parseInt(body.interviewID))));
   return NextResponse.json({ success: true });

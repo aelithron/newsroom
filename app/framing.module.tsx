@@ -108,7 +108,7 @@ export async function FrozenPaper({ params }: { params: Promise<{ id: string }> 
   const papers = await db.select().from(paperTable).where(eq(paperTable.id, paperID)).limit(1);
   if (!papers || !(papers.find((paper) => paper.id === paperID) || { frozen: false }).frozen) return null;
   return (
-    <div className="flex justify-center items-center text-center md:text-start min-w-max gap-2 px-2 py-1 md:px-8 bg-sky-300 dark:bg-sky-900 sticky top-0 z-9">
+    <div className="flex justify-center items-center text-center md:text-start min-w-max gap-2 px-2 py-1 md:px-8 bg-sky-300 dark:bg-sky-900 sticky top-0 z-8">
       <h1>A Global Admin <b>froze</b> this paper.</h1>
     </div>
   );

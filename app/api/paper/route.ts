@@ -38,6 +38,7 @@ export async function PATCH(req: NextRequest) {
   if (!paper || !paper.staff.find((e) => e.userID === session.user.id)) return NextResponse.json({ error: "not_found", message: "Either that paper ID doesn't exist, or you don't have permission to access it." }, { status: 404 });
   if (paper.staff.find((e) => e.userID === session.user.id)!.role !== "manager") return NextResponse.json({ error: "no_permission", message: "You don't have permission on this paper to do this." }, { status: 403 });
   if (session.user.readOnly) return NextResponse.json({ error: "read_only", message: "Your account was made read-only by a global admin, and thus cannot do this." }, { status: 403 });
+  if (paper.frozen) return NextResponse.json({ error: "frozen", message: "This paper was frozen by a global admin, and thus you cannot do this." }, { status: 403 });
   const changes = { name: (body.name && (body.name as string).trim().length >= 1) ? (body.name as string).trim() : undefined };
   await db.update(paperTable).set(changes).where(eq(paperTable.id, paper.id));
   return NextResponse.json({ success: true });
