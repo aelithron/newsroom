@@ -1,6 +1,6 @@
 import { BackButton, Loader, MenuCard, NoPermission } from "@/app/ui.module";
 import { auth } from "@/utils/auth";
-import { faFlag, faNewspaper, faToolbox, faUsers } from "@fortawesome/free-solid-svg-icons";
+import { faFlag, faGear, faNewspaper, faToolbox, faUsers } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Metadata } from "next";
 import { headers } from "next/headers";
@@ -28,6 +28,7 @@ async function AdminHome() {
         <MenuCard icon={faUsers} title="Users" desc="Manage all users on the instance." link="/admin/users" />
         <MenuCard icon={faNewspaper} title="Papers" desc="Manage papers and their settings." link="/admin/papers" />
         <MenuCard icon={faFlag} title="Flags" desc="Act on problems with the instance." link="/admin/flags" />
+        <MenuCard icon={faGear} title="Config" desc="View/modify the instance configuration." link="/admin/config" />
       </div>
     </div>
   );

@@ -4,7 +4,7 @@ import { fileURLToPath } from "url";
 import * as z from "zod"; 
 import yaml from "yaml";
  
-const Config = z.strictObject({
+export const Config = z.strictObject({
   lengthLimits: z.strictObject({
     names: z.number().positive().default(128),
     titles: z.number().positive().default(256),

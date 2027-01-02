@@ -2,7 +2,7 @@ import { BackButton, ItemNotFound, Loader, PaperNotFound } from "@/app/ui.module
 import { auth } from "@/utils/auth";
 import { db } from "@/utils/db";
 import { account, user } from "@/utils/schema/auth";
-import { faClock, faEye, faFileLines, faLink, faMicrophone, faPencil, faUser } from "@fortawesome/free-solid-svg-icons";
+import { faCheck, faClock, faEye, faFileLines, faLink, faMicrophone, faNewspaper, faPencil, faQuestion, faUser } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { and, eq } from "drizzle-orm";
 import { Metadata } from "next";
@@ -55,6 +55,7 @@ async function ArticleView({ params }: { params: Promise<{ id: string, articleID
         <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-1 rounded-lg p-2 bg-slate-300 dark:bg-slate-800 h-fit">
             <h1 className="text-xl text-center md:text-start mt-1"><FontAwesomeIcon icon={faFileLines} /> <b>Title:</b> {article.title}</h1>
+            <StatusDisplay status={article.status} />
             <div className="flex items-center gap-1 text-lg">
               <p><FontAwesomeIcon icon={faUser} /> Assigned to:</p>
               {assigned ? <div className="flex gap-1 items-center">
@@ -120,4 +121,17 @@ async function GoogleDocsView({ gdocs }: { gdocs: { docID: string, account: stri
   if (!exported) return (<p>Failed to load the preview from Google Docs!</p>);
   const content = (`${sanitize(juice(exported as string), { allowedAttributes: { ...sanitize.defaults.allowedAttributes, "*": ["style"], "img": ["src"] }, allowedTags: sanitize.defaults.allowedTags.concat(["img"]), allowedSchemesByTag: { ...sanitize.defaults.allowedSchemesByTag, "img": ["data", "https"] } })}`);
   return (<iframe srcDoc={content} sandbox="allow-popups" style={{ width: "100%", height: "800px" }} className="bg-white p-2 rounded-lg" />);
+}
+
+function StatusDisplay({ status }: { status: "draft" | "pending" | "published" }) {
+  switch (status) {
+    case "draft":
+      return (<p className="text-lg"><FontAwesomeIcon icon={faPencil} /> Status: Draft</p>);
+    case "pending":
+      return (<p className="text-lg"><FontAwesomeIcon icon={faCheck} /> Status: Pending</p>);
+    case "published":
+      return (<p className="text-lg"><FontAwesomeIcon icon={faNewspaper} /> Status: Published</p>);
+    default:
+      return (<p className="text-lg"><FontAwesomeIcon icon={faQuestion} /> Status: Unknown</p>);
+  }
 }

@@ -9,7 +9,7 @@ lengthLimits:
   titles: 256
   # Email addresses, in authentication and invites
   emails: 320
-  # Interview response contents (per response)
+  # Article bodies, interview response contents (per response)
   contents: 4096
 
 # Feature toggle switches.
